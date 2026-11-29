@@ -5914,7 +5914,11 @@ components:
             additionalProperties: true
     DocumentAssetReference:
       type: object
-      required: [assetId, fileName, contentType, sizeBytes, sha256, objectKey, fieldName]
+      description: >-
+        A stored request file. Reuse the reference returned by the upload unchanged; the server finds the file
+        from its asset id and rejects any field not listed here.
+      additionalProperties: false
+      required: [assetId, fileName, contentType, sizeBytes, sha256, fieldName]
       properties:
         assetId:
           $ref: '#/components/schemas/UuidV7'
@@ -5932,9 +5936,6 @@ components:
         sha256:
           type: string
           pattern: '^[a-f0-9]{64}$'
-        objectKey:
-          type: string
-          maxLength: 1024
         fieldName:
           type: string
           maxLength: 255

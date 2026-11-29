@@ -367,10 +367,11 @@ selection policies, and diff classifications remain strongly typed.
 ### Request Attachments
 
 Upload request files once with `uploadDocumentAsset`. The response is an immutable,
-content-addressed `DocumentAssetReference` containing a UUIDv7 asset id, SHA-256 hash, content
-type, size, an opaque storage reference, and multipart field metadata. Reuse that reference
-unchanged in Craftsman requests, fragments, specifications, flows, and generated ATF projects
-instead of uploading duplicate file bytes.
+content-addressed `DocumentAssetReference` containing a UUIDv7 asset id, file name, SHA-256 hash,
+content type, size, and multipart field metadata. Reuse that reference unchanged in Craftsman
+requests, fragments, specifications, flows, and generated ATF projects instead of uploading
+duplicate file bytes. The server finds the file from the asset id and rejects a reference that
+carries any other field.
 
 The SDK never handles storage credentials; file access stays project-scoped inside SpecTestEngine.
 
