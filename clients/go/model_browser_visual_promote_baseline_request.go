@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -26,6 +26,8 @@ type BrowserVisualPromoteBaselineRequest struct {
 	ActionId string `json:"actionId"`
 	// Current assertion revision. A stale value is rejected with HTTP 409.
 	ExpectedAssertionRevision int64 `json:"expectedAssertionRevision"`
+	// Complete normalized exclusion set saved with the new baseline. Send an empty list to keep no exclusions.
+	ExcludedRegions []BrowserVisualExcludedRegion `json:"excludedRegions"`
 }
 
 type _BrowserVisualPromoteBaselineRequest BrowserVisualPromoteBaselineRequest
@@ -34,10 +36,11 @@ type _BrowserVisualPromoteBaselineRequest BrowserVisualPromoteBaselineRequest
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBrowserVisualPromoteBaselineRequest(actionId string, expectedAssertionRevision int64) *BrowserVisualPromoteBaselineRequest {
+func NewBrowserVisualPromoteBaselineRequest(actionId string, expectedAssertionRevision int64, excludedRegions []BrowserVisualExcludedRegion) *BrowserVisualPromoteBaselineRequest {
 	this := BrowserVisualPromoteBaselineRequest{}
 	this.ActionId = actionId
 	this.ExpectedAssertionRevision = expectedAssertionRevision
+	this.ExcludedRegions = excludedRegions
 	return &this
 }
 
@@ -97,6 +100,30 @@ func (o *BrowserVisualPromoteBaselineRequest) SetExpectedAssertionRevision(v int
 	o.ExpectedAssertionRevision = v
 }
 
+// GetExcludedRegions returns the ExcludedRegions field value
+func (o *BrowserVisualPromoteBaselineRequest) GetExcludedRegions() []BrowserVisualExcludedRegion {
+	if o == nil {
+		var ret []BrowserVisualExcludedRegion
+		return ret
+	}
+
+	return o.ExcludedRegions
+}
+
+// GetExcludedRegionsOk returns a tuple with the ExcludedRegions field value
+// and a boolean to check if the value has been set.
+func (o *BrowserVisualPromoteBaselineRequest) GetExcludedRegionsOk() ([]BrowserVisualExcludedRegion, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.ExcludedRegions, true
+}
+
+// SetExcludedRegions sets field value
+func (o *BrowserVisualPromoteBaselineRequest) SetExcludedRegions(v []BrowserVisualExcludedRegion) {
+	o.ExcludedRegions = v
+}
+
 func (o BrowserVisualPromoteBaselineRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -109,6 +136,7 @@ func (o BrowserVisualPromoteBaselineRequest) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	toSerialize["actionId"] = o.ActionId
 	toSerialize["expectedAssertionRevision"] = o.ExpectedAssertionRevision
+	toSerialize["excludedRegions"] = o.ExcludedRegions
 	return toSerialize, nil
 }
 
@@ -119,6 +147,7 @@ func (o *BrowserVisualPromoteBaselineRequest) UnmarshalJSON(data []byte) (err er
 	requiredProperties := []string{
 		"actionId",
 		"expectedAssertionRevision",
+		"excludedRegions",
 	}
 
 	allProperties := make(map[string]interface{})

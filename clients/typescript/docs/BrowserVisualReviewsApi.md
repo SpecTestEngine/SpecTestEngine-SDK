@@ -7,18 +7,17 @@ All URIs are relative to *https://app.ste.software*
 | [**excludeBrowserVisualAreaAndRecompare**](BrowserVisualReviewsApi.md#excludebrowservisualareaandrecompare) | **POST** /browser/visual/comparisons/{comparisonId}/exclude-and-recompare | Exclude area and recompare |
 | [**getBrowserVisualArtifactContent**](BrowserVisualReviewsApi.md#getbrowservisualartifactcontent) | **GET** /browser/visual/artifacts/{artifactId}/content | Download Browser visual evidence |
 | [**getBrowserVisualComparison**](BrowserVisualReviewsApi.md#getbrowservisualcomparison) | **GET** /browser/visual/comparisons/{comparisonId} | Get a Browser visual comparison |
-| [**keepBrowserVisualAsRegression**](BrowserVisualReviewsApi.md#keepbrowservisualasregression) | **POST** /browser/visual/comparisons/{comparisonId}/keep-as-regression | Keep as regression |
 | [**useCurrentBrowserVisualAsNewBaseline**](BrowserVisualReviewsApi.md#usecurrentbrowservisualasnewbaseline) | **POST** /browser/visual/comparisons/{comparisonId}/use-current-as-new-baseline | Use current as new baseline |
 
 
 
 ## excludeBrowserVisualAreaAndRecompare
 
-> BrowserVisualComparison excludeBrowserVisualAreaAndRecompare(comparisonId, browserVisualExcludeAndRecompareRequest)
+> BrowserVisualExclusionPreview excludeBrowserVisualAreaAndRecompare(comparisonId, browserVisualExcludeAndRecompareRequest)
 
 Exclude area and recompare
 
-Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
 
 ### Example
 
@@ -66,7 +65,7 @@ example().catch(console.error);
 
 ### Return type
 
-[**BrowserVisualComparison**](BrowserVisualComparison.md)
+[**BrowserVisualExclusionPreview**](BrowserVisualExclusionPreview.md)
 
 ### Authorization
 
@@ -81,8 +80,8 @@ example().catch(console.error);
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | New comparison generation linked to the source and root comparisons. |  -  |
-| **409** | The expected assertion revision is stale or the action id conflicts with another command. |  -  |
+| **200** | Preview of the comparison with the proposed exclusions. |  -  |
+| **409** | The expected assertion revision is stale. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -228,81 +227,6 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Browser visual comparison scoped to the token company and active project. |  -  |
-| **0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-
-## keepBrowserVisualAsRegression
-
-> BrowserVisualComparison keepBrowserVisualAsRegression(comparisonId, browserVisualKeepRegressionRequest)
-
-Keep as regression
-
-Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-
-### Example
-
-```ts
-import {
-  Configuration,
-  BrowserVisualReviewsApi,
-} from '@spectestengine/sdk';
-import type { KeepBrowserVisualAsRegressionRequest } from '@spectestengine/sdk';
-
-async function example() {
-  console.log("🚀 Testing @spectestengine/sdk SDK...");
-  const config = new Configuration({
-    // Configure HTTP bearer authorization: BearerAuth
-    accessToken: "YOUR BEARER TOKEN",
-  });
-  const api = new BrowserVisualReviewsApi(config);
-
-  const body = {
-    // string | Identifier of an immutable Browser visual comparison generation.
-    comparisonId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
-    // BrowserVisualKeepRegressionRequest
-    browserVisualKeepRegressionRequest: ...,
-  } satisfies KeepBrowserVisualAsRegressionRequest;
-
-  try {
-    const data = await api.keepBrowserVisualAsRegression(body);
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Run the test
-example().catch(console.error);
-```
-
-### Parameters
-
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **comparisonId** | `string` | Identifier of an immutable Browser visual comparison generation. | [Defaults to `undefined`] |
-| **browserVisualKeepRegressionRequest** | [BrowserVisualKeepRegressionRequest](BrowserVisualKeepRegressionRequest.md) |  | |
-
-### Return type
-
-[**BrowserVisualComparison**](BrowserVisualComparison.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Comparison marked as a confirmed regression. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

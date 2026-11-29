@@ -7,7 +7,6 @@ Method | HTTP request | Description
 [**CaptureFlowStepAttachmentVisualDiff**](FlowsAPI.md#CaptureFlowStepAttachmentVisualDiff) | **Post** /test/flow/run/by-id/{flowId}/visual-diff-captures | Create a visual diff from a failed flow-step attachment assertion
 [**CopyFlowRecoveryDraft**](FlowsAPI.md#CopyFlowRecoveryDraft) | **Post** /test/flow/run/saved/{runId}/recovery/copy | Recover an edited draft as an independent new Flow
 [**CreateFlow**](FlowsAPI.md#CreateFlow) | **Post** /test/flow/create | Create a test flow
-[**CreateFlowRecovery**](FlowsAPI.md#CreateFlowRecovery) | **Post** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies
 [**DeleteFlow**](FlowsAPI.md#DeleteFlow) | **Delete** /test/flow/by-id | Delete a test flow
 [**GetFlow**](FlowsAPI.md#GetFlow) | **Get** /test/flow/by-id/{flowId} | Get a test flow
 [**GetFlowRecoveryCurrentDependency**](FlowsAPI.md#GetFlowRecoveryCurrentDependency) | **Get** /test/flow/run/saved/{runId}/recovery/current-dependency | Read one current safe Recovery dependency
@@ -17,11 +16,11 @@ Method | HTTP request | Description
 [**ListFlowRecoveryDependencies**](FlowsAPI.md#ListFlowRecoveryDependencies) | **Get** /test/flow/run/saved/{runId}/recovery/dependencies | List historical dependency versions for Flow recovery
 [**ListFlowRuns**](FlowsAPI.md#ListFlowRuns) | **Get** /test/flow/run/by-flow-id/{flowId}/page | List saved runs for a flow
 [**ListFlows**](FlowsAPI.md#ListFlows) | **Get** /test/flow/page | List test flows
-[**PreviewFlowRecovery**](FlowsAPI.md#PreviewFlowRecovery) | **Get** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run
 [**RestoreFlowRecoveryDraft**](FlowsAPI.md#RestoreFlowRecoveryDraft) | **Post** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow
 [**ReviewFlowRecovery**](FlowsAPI.md#ReviewFlowRecovery) | **Get** /test/flow/run/saved/{runId}/recovery/review | Review Flow Recovery for restore or independent copy
 [**RunFlow**](FlowsAPI.md#RunFlow) | **Post** /test/flow/run/by-id/{flowId} | Run a saved flow
 [**RunFlowBatch**](FlowsAPI.md#RunFlowBatch) | **Post** /test/flow/run/batch | Run multiple saved flows
+[**RunFlowRecoveryDraft**](FlowsAPI.md#RunFlowRecoveryDraft) | **Post** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it
 [**UpdateFlow**](FlowsAPI.md#UpdateFlow) | **Put** /test/flow/by-id | Replace a test flow
 
 
@@ -225,80 +224,6 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Flow**](Flow.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## CreateFlowRecovery
-
-> FlowRecoveryOperation CreateFlowRecovery(ctx, runId).IdempotencyKey(idempotencyKey).FlowRecoveryInput(flowRecoveryInput).Execute()
-
-Recover a saved run as a new Flow and new dependency copies
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/SpecTestEngine/SpecTestEngine-SDK/clients/go"
-)
-
-func main() {
-	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string |
-	idempotencyKey := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string |
-	flowRecoveryInput := *openapiclient.NewFlowRecoveryInput("ManifestHash_example", "Name_example", map[string]interface{}{"key": interface{}(123)}) // FlowRecoveryInput |
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.FlowsAPI.CreateFlowRecovery(context.Background(), runId).IdempotencyKey(idempotencyKey).FlowRecoveryInput(flowRecoveryInput).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `FlowsAPI.CreateFlowRecovery``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `CreateFlowRecovery`: FlowRecoveryOperation
-	fmt.Fprintf(os.Stdout, "Response from `FlowsAPI.CreateFlowRecovery`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**runId** | **string** |  |
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiCreateFlowRecoveryRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
- **idempotencyKey** | **string** |  |
- **flowRecoveryInput** | [**FlowRecoveryInput**](FlowRecoveryInput.md) |  |
-
-### Return type
-
-[**FlowRecoveryOperation**](FlowRecoveryOperation.md)
 
 ### Authorization
 
@@ -937,76 +862,6 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
-## PreviewFlowRecovery
-
-> FlowRecoveryPreview PreviewFlowRecovery(ctx, runId).Execute()
-
-Preview an independent Flow recovery from a saved run
-
-
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/SpecTestEngine/SpecTestEngine-SDK/clients/go"
-)
-
-func main() {
-	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string |
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.FlowsAPI.PreviewFlowRecovery(context.Background(), runId).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `FlowsAPI.PreviewFlowRecovery``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `PreviewFlowRecovery`: FlowRecoveryPreview
-	fmt.Fprintf(os.Stdout, "Response from `FlowsAPI.PreviewFlowRecovery`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**runId** | **string** |  |
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiPreviewFlowRecoveryRequest struct via the builder pattern
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
-
-
-### Return type
-
-[**FlowRecoveryPreview**](FlowRecoveryPreview.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
 ## RestoreFlowRecoveryDraft
 
 > FlowRecoveryOperation RestoreFlowRecoveryDraft(ctx, runId).IdempotencyKey(idempotencyKey).FlowRecoveryDraftInput(flowRecoveryDraftInput).Execute()
@@ -1270,6 +1125,78 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**[]FlowRun**](FlowRun.md)
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## RunFlowRecoveryDraft
+
+> FlowRun RunFlowRecoveryDraft(ctx, runId).FlowRecoveryDraftInput(flowRecoveryDraftInput).Execute()
+
+Run an edited Flow Recovery draft without saving it
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/SpecTestEngine/SpecTestEngine-SDK/clients/go"
+)
+
+func main() {
+	runId := "38400000-8cf0-11bd-b23e-10b96e4ef00d" // string |
+	flowRecoveryDraftInput := *openapiclient.NewFlowRecoveryDraftInput("ManifestHash_example", "Mode_example", map[string]interface{}{"key": interface{}(123)}, int64(123), []*string{nil}, map[string]int64{"key": int64(123)}, map[string]interface{}{"key": interface{}(123)}) // FlowRecoveryDraftInput |
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.FlowsAPI.RunFlowRecoveryDraft(context.Background(), runId).FlowRecoveryDraftInput(flowRecoveryDraftInput).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `FlowsAPI.RunFlowRecoveryDraft``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `RunFlowRecoveryDraft`: FlowRun
+	fmt.Fprintf(os.Stdout, "Response from `FlowsAPI.RunFlowRecoveryDraft`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**runId** | **string** |  |
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiRunFlowRecoveryDraftRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **flowRecoveryDraftInput** | [**FlowRecoveryDraftInput**](FlowRecoveryDraftInput.md) |  |
+
+### Return type
+
+[**FlowRun**](FlowRun.md)
 
 ### Authorization
 

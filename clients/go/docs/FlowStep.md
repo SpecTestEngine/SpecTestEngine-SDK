@@ -31,8 +31,9 @@ Name | Type | Description | Notes
 **ExpectedNetworkPolicy** | Pointer to **NullableString** |  | [optional]
 **VisualAssertion** | Pointer to [**NullableBrowserVisualAssertion**](BrowserVisualAssertion.md) |  | [optional]
 **ExpectedNetworkCalls** | Pointer to [**[]BrowserNetworkExpectation**](BrowserNetworkExpectation.md) |  | [optional]
-**StoreValues** | Pointer to **map[string]string** |  | [optional]
+**StoreValues** | Pointer to **map[string]interface{}** |  | [optional]
 **OverrideValues** | Pointer to **map[string]interface{}** |  | [optional]
+**OverrideCases** | Pointer to **map[string][]string** |  | [optional]
 
 ## Methods
 
@@ -925,20 +926,20 @@ HasExpectedNetworkCalls returns a boolean if a field has been set.
 
 ### GetStoreValues
 
-`func (o *FlowStep) GetStoreValues() map[string]string`
+`func (o *FlowStep) GetStoreValues() map[string]interface{}`
 
 GetStoreValues returns the StoreValues field if non-nil, zero value otherwise.
 
 ### GetStoreValuesOk
 
-`func (o *FlowStep) GetStoreValuesOk() (*map[string]string, bool)`
+`func (o *FlowStep) GetStoreValuesOk() (*map[string]interface{}, bool)`
 
 GetStoreValuesOk returns a tuple with the StoreValues field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetStoreValues
 
-`func (o *FlowStep) SetStoreValues(v map[string]string)`
+`func (o *FlowStep) SetStoreValues(v map[string]interface{})`
 
 SetStoreValues sets StoreValues field to given value.
 
@@ -972,6 +973,31 @@ SetOverrideValues sets OverrideValues field to given value.
 `func (o *FlowStep) HasOverrideValues() bool`
 
 HasOverrideValues returns a boolean if a field has been set.
+
+### GetOverrideCases
+
+`func (o *FlowStep) GetOverrideCases() map[string][]string`
+
+GetOverrideCases returns the OverrideCases field if non-nil, zero value otherwise.
+
+### GetOverrideCasesOk
+
+`func (o *FlowStep) GetOverrideCasesOk() (*map[string][]string, bool)`
+
+GetOverrideCasesOk returns a tuple with the OverrideCases field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOverrideCases
+
+`func (o *FlowStep) SetOverrideCases(v map[string][]string)`
+
+SetOverrideCases sets OverrideCases field to given value.
+
+### HasOverrideCases
+
+`func (o *FlowStep) HasOverrideCases() bool`
+
+HasOverrideCases returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

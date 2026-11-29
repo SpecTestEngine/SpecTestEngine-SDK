@@ -29,3 +29,5 @@ Immutable visual evidence embedded in a Flow run or Snapshot behavior payload. E
 |**rootComparisonId** | **UUID** |  |  [optional] |
 |**excludedRegions** | [**List&lt;BrowserVisualExcludedRegion&gt;**](BrowserVisualExcludedRegion.md) |  |  [optional] |
 |**changedExcludedRegionIndexes** | **List&lt;Integer&gt;** |  |  [optional] |
+|**baselineElements** | [**List&lt;BrowserVisualBounds&gt;**](BrowserVisualBounds.md) | Element rectangles found on the baseline capture for ELEMENT scope. |  [optional] |
+|**actualElements** | [**List&lt;BrowserVisualBounds&gt;**](BrowserVisualBounds.md) | Element rectangles found on the current capture for ELEMENT scope. |  [optional] |

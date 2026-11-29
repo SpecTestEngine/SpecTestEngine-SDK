@@ -9,7 +9,6 @@ Name | Type | Description | Notes
 **ContentType** | **string** |  |
 **SizeBytes** | **int64** |  |
 **Sha256** | **string** |  |
-**ObjectKey** | **string** |  |
 **FieldName** | **string** |  |
 **ContentId** | Pointer to **NullableString** |  | [optional]
 
@@ -17,7 +16,7 @@ Name | Type | Description | Notes
 
 ### NewDocumentAssetReference
 
-`func NewDocumentAssetReference(assetId string, fileName string, contentType string, sizeBytes int64, sha256 string, objectKey string, fieldName string, ) *DocumentAssetReference`
+`func NewDocumentAssetReference(assetId string, fileName string, contentType string, sizeBytes int64, sha256 string, fieldName string, ) *DocumentAssetReference`
 
 NewDocumentAssetReference instantiates a new DocumentAssetReference object
 This constructor will assign default values to properties that have it defined,
@@ -130,26 +129,6 @@ and a boolean to check if the value has been set.
 `func (o *DocumentAssetReference) SetSha256(v string)`
 
 SetSha256 sets Sha256 field to given value.
-
-
-### GetObjectKey
-
-`func (o *DocumentAssetReference) GetObjectKey() string`
-
-GetObjectKey returns the ObjectKey field if non-nil, zero value otherwise.
-
-### GetObjectKeyOk
-
-`func (o *DocumentAssetReference) GetObjectKeyOk() (*string, bool)`
-
-GetObjectKeyOk returns a tuple with the ObjectKey field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetObjectKey
-
-`func (o *DocumentAssetReference) SetObjectKey(v string)`
-
-SetObjectKey sets ObjectKey field to given value.
 
 
 ### GetFieldName

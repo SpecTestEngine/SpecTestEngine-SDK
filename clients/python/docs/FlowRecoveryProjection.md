@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**definition_json** | **str** | Safe authoring JSON only; no runtime values or worker grants. | [optional]
+**definition_json** | **str** | Safe authoring JSON only; no runtime values. | [optional]
 **bindings** | [**List[FlowRecoveryBinding]**](FlowRecoveryBinding.md) |  |
 **unavailable_reason** | **str** |  | [optional]
 

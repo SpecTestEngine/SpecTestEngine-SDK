@@ -1,4 +1,5 @@
 # SpecTestEngine.Sdk.Model.DocumentAssetReference
+A stored request file. Reuse the reference returned by the upload unchanged; the server finds the file from its asset id and rejects any field not listed here.
 
 ## Properties
 
@@ -9,7 +10,6 @@ Name | Type | Description | Notes
 **ContentType** | **string** |  |
 **SizeBytes** | **long** |  |
 **Sha256** | **string** |  |
-**ObjectKey** | **string** |  |
 **FieldName** | **string** |  |
 **ContentId** | **string** |  | [optional]
 

@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -48,6 +48,10 @@ type BrowserVisualComparison struct {
 	ExcludedRegions []BrowserVisualExcludedRegion `json:"excludedRegions"`
 	ChangedExcludedRegionIndexes []int32 `json:"changedExcludedRegionIndexes"`
 	ReviewCapabilities BrowserVisualReviewCapabilities `json:"reviewCapabilities"`
+	// Element rectangles found on the baseline capture for ELEMENT scope.
+	BaselineElements []BrowserVisualBounds `json:"baselineElements,omitempty"`
+	// Element rectangles found on the current capture for ELEMENT scope.
+	ActualElements []BrowserVisualBounds `json:"actualElements,omitempty"`
 }
 
 type _BrowserVisualComparison BrowserVisualComparison
@@ -878,6 +882,72 @@ func (o *BrowserVisualComparison) SetReviewCapabilities(v BrowserVisualReviewCap
 	o.ReviewCapabilities = v
 }
 
+// GetBaselineElements returns the BaselineElements field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BrowserVisualComparison) GetBaselineElements() []BrowserVisualBounds {
+	if o == nil {
+		var ret []BrowserVisualBounds
+		return ret
+	}
+	return o.BaselineElements
+}
+
+// GetBaselineElementsOk returns a tuple with the BaselineElements field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BrowserVisualComparison) GetBaselineElementsOk() ([]BrowserVisualBounds, bool) {
+	if o == nil || IsNil(o.BaselineElements) {
+		return nil, false
+	}
+	return o.BaselineElements, true
+}
+
+// HasBaselineElements returns a boolean if a field has been set.
+func (o *BrowserVisualComparison) HasBaselineElements() bool {
+	if o != nil && !IsNil(o.BaselineElements) {
+		return true
+	}
+
+	return false
+}
+
+// SetBaselineElements gets a reference to the given []BrowserVisualBounds and assigns it to the BaselineElements field.
+func (o *BrowserVisualComparison) SetBaselineElements(v []BrowserVisualBounds) {
+	o.BaselineElements = v
+}
+
+// GetActualElements returns the ActualElements field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BrowserVisualComparison) GetActualElements() []BrowserVisualBounds {
+	if o == nil {
+		var ret []BrowserVisualBounds
+		return ret
+	}
+	return o.ActualElements
+}
+
+// GetActualElementsOk returns a tuple with the ActualElements field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BrowserVisualComparison) GetActualElementsOk() ([]BrowserVisualBounds, bool) {
+	if o == nil || IsNil(o.ActualElements) {
+		return nil, false
+	}
+	return o.ActualElements, true
+}
+
+// HasActualElements returns a boolean if a field has been set.
+func (o *BrowserVisualComparison) HasActualElements() bool {
+	if o != nil && !IsNil(o.ActualElements) {
+		return true
+	}
+
+	return false
+}
+
+// SetActualElements gets a reference to the given []BrowserVisualBounds and assigns it to the ActualElements field.
+func (o *BrowserVisualComparison) SetActualElements(v []BrowserVisualBounds) {
+	o.ActualElements = v
+}
+
 func (o BrowserVisualComparison) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -937,6 +1007,12 @@ func (o BrowserVisualComparison) ToMap() (map[string]interface{}, error) {
 	toSerialize["excludedRegions"] = o.ExcludedRegions
 	toSerialize["changedExcludedRegionIndexes"] = o.ChangedExcludedRegionIndexes
 	toSerialize["reviewCapabilities"] = o.ReviewCapabilities
+	if o.BaselineElements != nil {
+		toSerialize["baselineElements"] = o.BaselineElements
+	}
+	if o.ActualElements != nil {
+		toSerialize["actualElements"] = o.ActualElements
+	}
 	return toSerialize, nil
 }
 

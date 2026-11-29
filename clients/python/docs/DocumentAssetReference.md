@@ -1,5 +1,6 @@
 # DocumentAssetReference
 
+A stored request file. Reuse the reference returned by the upload unchanged; the server finds the file from its asset id and rejects any field not listed here.
 
 ## Properties
 
@@ -10,7 +11,6 @@ Name | Type | Description | Notes
 **content_type** | **str** |  |
 **size_bytes** | **int** |  |
 **sha256** | **str** |  |
-**object_key** | **str** |  |
 **field_name** | **str** |  |
 **content_id** | **str** |  | [optional]
 

@@ -8,8 +8,7 @@ Name | Type
 ------------ | -------------
 `name` | string
 `description` | string
-`variables` | { [key: string]: string; }
-`globalVariableFallbacks` | { [key: string]: string; }
+`variables` | { [key: string]: any; }
 
 ## Example
 
@@ -21,7 +20,6 @@ const example = {
   "name": null,
   "description": null,
   "variables": null,
-  "globalVariableFallbacks": null,
 } satisfies RequestWorkspaceInput
 
 console.log(example)

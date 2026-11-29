@@ -9,7 +9,7 @@ Name | Type
 `name` | string
 `description` | string
 `steps` | [Array&lt;FlowStepInput&gt;](FlowStepInput.md)
-`globalVariableFallbacks` | { [key: string]: string; }
+`variables` | { [key: string]: any; }
 `browserSession` | [BrowserSessionInput](BrowserSessionInput.md)
 
 ## Example
@@ -22,7 +22,7 @@ const example = {
   "name": null,
   "description": null,
   "steps": null,
-  "globalVariableFallbacks": null,
+  "variables": null,
   "browserSession": null,
 } satisfies FlowInput
 

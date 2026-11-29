@@ -2,13 +2,13 @@
 
 SpecTestEngine Public API
 
-- API version: 1.0.0-alpha.10
+- API version: 1.0.0-alpha.1
 
 - Generator version: 7.22.0
 
 The versioned integration contract for creating, running, observing, and exporting
 SpecTestEngine test assets. The API is project-scoped: the bearer token selects the
-company and active project, and clients must not send internal owner identifiers.
+company and active project, so requests never carry company or user identifiers.
 
 Execution and assertion results retain the exact strings `----------------PASS-------------------`,
 `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON.
@@ -24,11 +24,11 @@ cannot enable a capability outside the current subscription. Generate or browse 
 credentials, then provide a token only when calling the API. See the SDK authentication guide
 for the complete public procedure.
 
-This alpha contract covers stable request/response workflows plus the bounded asynchronous
+This alpha contract covers request/response workflows plus the bounded asynchronous
 lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording,
 MCP tools, and AI conversations are documented separately. Browser visual comparison review is
-exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain
-internal implementation details.
+a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly
+between versions; only the latest alpha is supported.
 
 
   For more information, please visit [https://ste.software](https://ste.software)
@@ -117,7 +117,7 @@ public class BrowserVisualReviewsApiExample {
                 .comparisonId(comparisonId)
                 .browserVisualExcludeAndRecompareRequest(browserVisualExcludeAndRecompareRequest)
                 .build();
-            BrowserVisualComparison result = apiInstance.excludeBrowserVisualAreaAndRecompare(request);
+            BrowserVisualExclusionPreview result = apiInstance.excludeBrowserVisualAreaAndRecompare(request);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BrowserVisualReviewsApi#excludeBrowserVisualAreaAndRecompare");
@@ -143,8 +143,6 @@ Class | Method | HTTP request | Description
 *BrowserVisualReviewsApi* | [**getBrowserVisualArtifactContentWithHttpInfo**](docs/BrowserVisualReviewsApi.md#getBrowserVisualArtifactContentWithHttpInfo) | **GET** /browser/visual/artifacts/{artifactId}/content | Download Browser visual evidence
 *BrowserVisualReviewsApi* | [**getBrowserVisualComparison**](docs/BrowserVisualReviewsApi.md#getBrowserVisualComparison) | **GET** /browser/visual/comparisons/{comparisonId} | Get a Browser visual comparison
 *BrowserVisualReviewsApi* | [**getBrowserVisualComparisonWithHttpInfo**](docs/BrowserVisualReviewsApi.md#getBrowserVisualComparisonWithHttpInfo) | **GET** /browser/visual/comparisons/{comparisonId} | Get a Browser visual comparison
-*BrowserVisualReviewsApi* | [**keepBrowserVisualAsRegression**](docs/BrowserVisualReviewsApi.md#keepBrowserVisualAsRegression) | **POST** /browser/visual/comparisons/{comparisonId}/keep-as-regression | Keep as regression
-*BrowserVisualReviewsApi* | [**keepBrowserVisualAsRegressionWithHttpInfo**](docs/BrowserVisualReviewsApi.md#keepBrowserVisualAsRegressionWithHttpInfo) | **POST** /browser/visual/comparisons/{comparisonId}/keep-as-regression | Keep as regression
 *BrowserVisualReviewsApi* | [**useCurrentBrowserVisualAsNewBaseline**](docs/BrowserVisualReviewsApi.md#useCurrentBrowserVisualAsNewBaseline) | **POST** /browser/visual/comparisons/{comparisonId}/use-current-as-new-baseline | Use current as new baseline
 *BrowserVisualReviewsApi* | [**useCurrentBrowserVisualAsNewBaselineWithHttpInfo**](docs/BrowserVisualReviewsApi.md#useCurrentBrowserVisualAsNewBaselineWithHttpInfo) | **POST** /browser/visual/comparisons/{comparisonId}/use-current-as-new-baseline | Use current as new baseline
 *CraftsmanApi* | [**cancelCraftsmanRun**](docs/CraftsmanApi.md#cancelCraftsmanRun) | **POST** /sentinel/request-workspaces/runs/{runId}/cancel | Cancel a queued or active Craftsman run
@@ -193,8 +191,6 @@ Class | Method | HTTP request | Description
 *FlowsApi* | [**copyFlowRecoveryDraftWithHttpInfo**](docs/FlowsApi.md#copyFlowRecoveryDraftWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery/copy | Recover an edited draft as an independent new Flow
 *FlowsApi* | [**createFlow**](docs/FlowsApi.md#createFlow) | **POST** /test/flow/create | Create a test flow
 *FlowsApi* | [**createFlowWithHttpInfo**](docs/FlowsApi.md#createFlowWithHttpInfo) | **POST** /test/flow/create | Create a test flow
-*FlowsApi* | [**createFlowRecovery**](docs/FlowsApi.md#createFlowRecovery) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies
-*FlowsApi* | [**createFlowRecoveryWithHttpInfo**](docs/FlowsApi.md#createFlowRecoveryWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies
 *FlowsApi* | [**deleteFlow**](docs/FlowsApi.md#deleteFlow) | **DELETE** /test/flow/by-id | Delete a test flow
 *FlowsApi* | [**deleteFlowWithHttpInfo**](docs/FlowsApi.md#deleteFlowWithHttpInfo) | **DELETE** /test/flow/by-id | Delete a test flow
 *FlowsApi* | [**getFlow**](docs/FlowsApi.md#getFlow) | **GET** /test/flow/by-id/{flowId} | Get a test flow
@@ -213,8 +209,6 @@ Class | Method | HTTP request | Description
 *FlowsApi* | [**listFlowRunsWithHttpInfo**](docs/FlowsApi.md#listFlowRunsWithHttpInfo) | **GET** /test/flow/run/by-flow-id/{flowId}/page | List saved runs for a flow
 *FlowsApi* | [**listFlows**](docs/FlowsApi.md#listFlows) | **GET** /test/flow/page | List test flows
 *FlowsApi* | [**listFlowsWithHttpInfo**](docs/FlowsApi.md#listFlowsWithHttpInfo) | **GET** /test/flow/page | List test flows
-*FlowsApi* | [**previewFlowRecovery**](docs/FlowsApi.md#previewFlowRecovery) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run
-*FlowsApi* | [**previewFlowRecoveryWithHttpInfo**](docs/FlowsApi.md#previewFlowRecoveryWithHttpInfo) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run
 *FlowsApi* | [**restoreFlowRecoveryDraft**](docs/FlowsApi.md#restoreFlowRecoveryDraft) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow
 *FlowsApi* | [**restoreFlowRecoveryDraftWithHttpInfo**](docs/FlowsApi.md#restoreFlowRecoveryDraftWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow
 *FlowsApi* | [**reviewFlowRecovery**](docs/FlowsApi.md#reviewFlowRecovery) | **GET** /test/flow/run/saved/{runId}/recovery/review | Review Flow Recovery for restore or independent copy
@@ -223,6 +217,8 @@ Class | Method | HTTP request | Description
 *FlowsApi* | [**runFlowWithHttpInfo**](docs/FlowsApi.md#runFlowWithHttpInfo) | **POST** /test/flow/run/by-id/{flowId} | Run a saved flow
 *FlowsApi* | [**runFlowBatch**](docs/FlowsApi.md#runFlowBatch) | **POST** /test/flow/run/batch | Run multiple saved flows
 *FlowsApi* | [**runFlowBatchWithHttpInfo**](docs/FlowsApi.md#runFlowBatchWithHttpInfo) | **POST** /test/flow/run/batch | Run multiple saved flows
+*FlowsApi* | [**runFlowRecoveryDraft**](docs/FlowsApi.md#runFlowRecoveryDraft) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it
+*FlowsApi* | [**runFlowRecoveryDraftWithHttpInfo**](docs/FlowsApi.md#runFlowRecoveryDraftWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it
 *FlowsApi* | [**updateFlow**](docs/FlowsApi.md#updateFlow) | **PUT** /test/flow/by-id | Replace a test flow
 *FlowsApi* | [**updateFlowWithHttpInfo**](docs/FlowsApi.md#updateFlowWithHttpInfo) | **PUT** /test/flow/by-id | Replace a test flow
 *FragmentsApi* | [**compileDraftFragments**](docs/FragmentsApi.md#compileDraftFragments) | **POST** /test/spec/fragment/compile-draft | Compile inline fragment DSL into a specification draft
@@ -409,8 +405,6 @@ Class | Method | HTTP request | Description
 *StreamingSpecificationsApi* | [**createStreamingSpecificationWithHttpInfo**](docs/StreamingSpecificationsApi.md#createStreamingSpecificationWithHttpInfo) | **POST** /test/streaming-spec/create | Create a streaming specification
 *StreamingSpecificationsApi* | [**deleteStreamingSpecification**](docs/StreamingSpecificationsApi.md#deleteStreamingSpecification) | **DELETE** /test/streaming-spec/by-id | Delete a streaming specification
 *StreamingSpecificationsApi* | [**deleteStreamingSpecificationWithHttpInfo**](docs/StreamingSpecificationsApi.md#deleteStreamingSpecificationWithHttpInfo) | **DELETE** /test/streaming-spec/by-id | Delete a streaming specification
-*StreamingSpecificationsApi* | [**getStreamingCapabilities**](docs/StreamingSpecificationsApi.md#getStreamingCapabilities) | **GET** /engine/streaming/capabilities | Get streaming engine capabilities and enforced limits
-*StreamingSpecificationsApi* | [**getStreamingCapabilitiesWithHttpInfo**](docs/StreamingSpecificationsApi.md#getStreamingCapabilitiesWithHttpInfo) | **GET** /engine/streaming/capabilities | Get streaming engine capabilities and enforced limits
 *StreamingSpecificationsApi* | [**getStreamingPreparation**](docs/StreamingSpecificationsApi.md#getStreamingPreparation) | **GET** /test/streaming-spec/preparations/by-ref/{ref} | Read eligible STREAMING Prepare request metadata by stable key
 *StreamingSpecificationsApi* | [**getStreamingPreparationWithHttpInfo**](docs/StreamingSpecificationsApi.md#getStreamingPreparationWithHttpInfo) | **GET** /test/streaming-spec/preparations/by-ref/{ref} | Read eligible STREAMING Prepare request metadata by stable key
 *StreamingSpecificationsApi* | [**getStreamingSpecification**](docs/StreamingSpecificationsApi.md#getStreamingSpecification) | **GET** /test/streaming-spec/by-id | Get a streaming specification
@@ -482,9 +476,10 @@ Class | Method | HTTP request | Description
  - [BrowserVisualComparisonSummary](docs/BrowserVisualComparisonSummary.md)
  - [BrowserVisualDecisionStatus](docs/BrowserVisualDecisionStatus.md)
  - [BrowserVisualDiffRegion](docs/BrowserVisualDiffRegion.md)
+ - [BrowserVisualElement](docs/BrowserVisualElement.md)
  - [BrowserVisualExcludeAndRecompareRequest](docs/BrowserVisualExcludeAndRecompareRequest.md)
  - [BrowserVisualExcludedRegion](docs/BrowserVisualExcludedRegion.md)
- - [BrowserVisualKeepRegressionRequest](docs/BrowserVisualKeepRegressionRequest.md)
+ - [BrowserVisualExclusionPreview](docs/BrowserVisualExclusionPreview.md)
  - [BrowserVisualPromoteBaselineRequest](docs/BrowserVisualPromoteBaselineRequest.md)
  - [BrowserVisualReviewCapabilities](docs/BrowserVisualReviewCapabilities.md)
  - [BrowserVisualReviewCapability](docs/BrowserVisualReviewCapability.md)
@@ -522,7 +517,6 @@ Class | Method | HTTP request | Description
  - [FlowRecoveryDependencyPage](docs/FlowRecoveryDependencyPage.md)
  - [FlowRecoveryDraftInput](docs/FlowRecoveryDraftInput.md)
  - [FlowRecoveryHistoricalDefinition](docs/FlowRecoveryHistoricalDefinition.md)
- - [FlowRecoveryInput](docs/FlowRecoveryInput.md)
  - [FlowRecoveryOccurrence](docs/FlowRecoveryOccurrence.md)
  - [FlowRecoveryOperation](docs/FlowRecoveryOperation.md)
  - [FlowRecoveryPreview](docs/FlowRecoveryPreview.md)
@@ -606,11 +600,9 @@ Class | Method | HTTP request | Description
  - [SpecificationRunPage](docs/SpecificationRunPage.md)
  - [SpecificationRunSummary](docs/SpecificationRunSummary.md)
  - [SpecificationSummary](docs/SpecificationSummary.md)
- - [StreamingCapabilities](docs/StreamingCapabilities.md)
  - [StreamingDefinition](docs/StreamingDefinition.md)
  - [StreamingDefinitionStream](docs/StreamingDefinitionStream.md)
  - [StreamingDraftValidation](docs/StreamingDraftValidation.md)
- - [StreamingLimits](docs/StreamingLimits.md)
  - [StreamingRun](docs/StreamingRun.md)
  - [StreamingRunAccepted](docs/StreamingRunAccepted.md)
  - [StreamingRunOutcome](docs/StreamingRunOutcome.md)

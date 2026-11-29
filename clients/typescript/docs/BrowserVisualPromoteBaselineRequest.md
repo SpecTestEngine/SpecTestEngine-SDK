@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `actionId` | string
 `expectedAssertionRevision` | number
+`excludedRegions` | [Array&lt;BrowserVisualExcludedRegion&gt;](BrowserVisualExcludedRegion.md)
 
 ## Example
 
@@ -18,6 +19,7 @@ import type { BrowserVisualPromoteBaselineRequest } from '@spectestengine/sdk'
 const example = {
   "actionId": null,
   "expectedAssertionRevision": null,
+  "excludedRegions": null,
 } satisfies BrowserVisualPromoteBaselineRequest
 
 console.log(example)

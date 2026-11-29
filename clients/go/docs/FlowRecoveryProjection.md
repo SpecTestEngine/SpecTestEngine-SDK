@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**DefinitionJson** | Pointer to **NullableString** | Safe authoring JSON only; no runtime values or worker grants. | [optional]
+**DefinitionJson** | Pointer to **NullableString** | Safe authoring JSON only; no runtime values. | [optional]
 **Bindings** | [**[]FlowRecoveryBinding**](FlowRecoveryBinding.md) |  |
 **UnavailableReason** | Pointer to **NullableString** |  | [optional]
 

@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **action_id** | **UUID** | Client-generated idempotency key for this review command. |
 **expected_assertion_revision** | **int** | Current assertion revision. A stale value is rejected with HTTP 409. |
+**excluded_regions** | [**List[BrowserVisualExcludedRegion]**](BrowserVisualExcludedRegion.md) | Complete normalized exclusion set saved with the new baseline. Send an empty list to keep no exclusions. |
 
 ## Example
 

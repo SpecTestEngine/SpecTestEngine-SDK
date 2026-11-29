@@ -10,8 +10,6 @@ All URIs are relative to *https://app.ste.software*
 | [**getBrowserVisualArtifactContentWithHttpInfo**](BrowserVisualReviewsApi.md#getBrowserVisualArtifactContentWithHttpInfo) | **GET** /browser/visual/artifacts/{artifactId}/content | Download Browser visual evidence |
 | [**getBrowserVisualComparison**](BrowserVisualReviewsApi.md#getBrowserVisualComparison) | **GET** /browser/visual/comparisons/{comparisonId} | Get a Browser visual comparison |
 | [**getBrowserVisualComparisonWithHttpInfo**](BrowserVisualReviewsApi.md#getBrowserVisualComparisonWithHttpInfo) | **GET** /browser/visual/comparisons/{comparisonId} | Get a Browser visual comparison |
-| [**keepBrowserVisualAsRegression**](BrowserVisualReviewsApi.md#keepBrowserVisualAsRegression) | **POST** /browser/visual/comparisons/{comparisonId}/keep-as-regression | Keep as regression |
-| [**keepBrowserVisualAsRegressionWithHttpInfo**](BrowserVisualReviewsApi.md#keepBrowserVisualAsRegressionWithHttpInfo) | **POST** /browser/visual/comparisons/{comparisonId}/keep-as-regression | Keep as regression |
 | [**useCurrentBrowserVisualAsNewBaseline**](BrowserVisualReviewsApi.md#useCurrentBrowserVisualAsNewBaseline) | **POST** /browser/visual/comparisons/{comparisonId}/use-current-as-new-baseline | Use current as new baseline |
 | [**useCurrentBrowserVisualAsNewBaselineWithHttpInfo**](BrowserVisualReviewsApi.md#useCurrentBrowserVisualAsNewBaselineWithHttpInfo) | **POST** /browser/visual/comparisons/{comparisonId}/use-current-as-new-baseline | Use current as new baseline |
 
@@ -19,11 +17,11 @@ All URIs are relative to *https://app.ste.software*
 
 ## excludeBrowserVisualAreaAndRecompare
 
-> BrowserVisualComparison excludeBrowserVisualAreaAndRecompare(excludeBrowserVisualAreaAndRecompareRequest)
+> BrowserVisualExclusionPreview excludeBrowserVisualAreaAndRecompare(excludeBrowserVisualAreaAndRecompareRequest)
 
 Exclude area and recompare
 
-Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
 
 ### Example
 
@@ -54,7 +52,7 @@ public class Example {
                 .comparisonId(comparisonId)
                 .browserVisualExcludeAndRecompareRequest(browserVisualExcludeAndRecompareRequest)
                 .build();
-            BrowserVisualComparison result = apiInstance.excludeBrowserVisualAreaAndRecompare(request);
+            BrowserVisualExclusionPreview result = apiInstance.excludeBrowserVisualAreaAndRecompare(request);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling BrowserVisualReviewsApi#excludeBrowserVisualAreaAndRecompare");
@@ -75,7 +73,7 @@ public class Example {
 
 ### Return type
 
-[**BrowserVisualComparison**](BrowserVisualComparison.md)
+[**BrowserVisualExclusionPreview**](BrowserVisualExclusionPreview.md)
 
 
 ### Authorization
@@ -90,17 +88,17 @@ public class Example {
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | New comparison generation linked to the source and root comparisons. |  -  |
-| **409** | The expected assertion revision is stale or the action id conflicts with another command. |  -  |
+| **200** | Preview of the comparison with the proposed exclusions. |  -  |
+| **409** | The expected assertion revision is stale. |  -  |
 | **0** | The request failed. |  -  |
 
 ## excludeBrowserVisualAreaAndRecompareWithHttpInfo
 
-> ApiResponse<BrowserVisualComparison> excludeBrowserVisualAreaAndRecompareWithHttpInfo(excludeBrowserVisualAreaAndRecompareRequest)
+> ApiResponse<BrowserVisualExclusionPreview> excludeBrowserVisualAreaAndRecompareWithHttpInfo(excludeBrowserVisualAreaAndRecompareRequest)
 
 Exclude area and recompare
 
-Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
 
 ### Example
 
@@ -132,7 +130,7 @@ public class Example {
                 .comparisonId(comparisonId)
                 .browserVisualExcludeAndRecompareRequest(browserVisualExcludeAndRecompareRequest)
                 .build();
-            ApiResponse<BrowserVisualComparison> response = apiInstance.excludeBrowserVisualAreaAndRecompareWithHttpInfo(request);
+            ApiResponse<BrowserVisualExclusionPreview> response = apiInstance.excludeBrowserVisualAreaAndRecompareWithHttpInfo(request);
             System.out.println("Status code: " + response.getStatusCode());
             System.out.println("Response headers: " + response.getHeaders());
             System.out.println("Response body: " + response.getData());
@@ -155,7 +153,7 @@ public class Example {
 
 ### Return type
 
-ApiResponse<[**BrowserVisualComparison**](BrowserVisualComparison.md)>
+ApiResponse<[**BrowserVisualExclusionPreview**](BrowserVisualExclusionPreview.md)>
 
 
 ### Authorization
@@ -170,8 +168,8 @@ ApiResponse<[**BrowserVisualComparison**](BrowserVisualComparison.md)>
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | New comparison generation linked to the source and root comparisons. |  -  |
-| **409** | The expected assertion revision is stale or the action id conflicts with another command. |  -  |
+| **200** | Preview of the comparison with the proposed exclusions. |  -  |
+| **409** | The expected assertion revision is stale. |  -  |
 | **0** | The request failed. |  -  |
 
 
@@ -509,173 +507,6 @@ ApiResponse<[**BrowserVisualComparison**](BrowserVisualComparison.md)>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **comparisonId** | **UUID** | Identifier of an immutable Browser visual comparison generation. | |
-
-
-
-## keepBrowserVisualAsRegression
-
-> BrowserVisualComparison keepBrowserVisualAsRegression(keepBrowserVisualAsRegressionRequest)
-
-Keep as regression
-
-Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-
-### Example
-
-```java
-// Import classes:
-import software.ste.sdk.generated.ApiClient;
-import software.ste.sdk.generated.ApiException;
-import software.ste.sdk.generated.Configuration;
-import software.ste.sdk.generated.auth.*;
-import software.ste.sdk.generated.models.*;
-import software.ste.sdk.generated.api.BrowserVisualReviewsApi;
-import software.ste.sdk.generated.api.BrowserVisualReviewsApi.*;
-
-public class Example {
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-        defaultClient.setBasePath("https://app.ste.software");
-
-        // Configure HTTP bearer authorization: BearerAuth
-        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
-        BearerAuth.setBearerToken("BEARER TOKEN");
-
-        BrowserVisualReviewsApi apiInstance = new BrowserVisualReviewsApi(defaultClient);
-        UUID comparisonId = UUID.randomUUID(); // UUID | Identifier of an immutable Browser visual comparison generation.
-        BrowserVisualKeepRegressionRequest browserVisualKeepRegressionRequest = new BrowserVisualKeepRegressionRequest(); // BrowserVisualKeepRegressionRequest |
-        try {
-            APIkeepBrowserVisualAsRegressionRequest request = APIkeepBrowserVisualAsRegressionRequest.newBuilder()
-                .comparisonId(comparisonId)
-                .browserVisualKeepRegressionRequest(browserVisualKeepRegressionRequest)
-                .build();
-            BrowserVisualComparison result = apiInstance.keepBrowserVisualAsRegression(request);
-            System.out.println(result);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling BrowserVisualReviewsApi#keepBrowserVisualAsRegression");
-            System.err.println("Status code: " + e.getCode());
-            System.err.println("Reason: " + e.getResponseBody());
-            System.err.println("Response headers: " + e.getResponseHeaders());
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Parameters
-
-|    Name      |    Type       | Description   |     Notes    |
-|------------- | ------------- | ------------- | -------------|
-| keepBrowserVisualAsRegressionRequest | [**APIkeepBrowserVisualAsRegressionRequest**](BrowserVisualReviewsApi.md#APIkeepBrowserVisualAsRegressionRequest)|-|-|
-
-### Return type
-
-[**BrowserVisualComparison**](BrowserVisualComparison.md)
-
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Comparison marked as a confirmed regression. |  -  |
-| **0** | The request failed. |  -  |
-
-## keepBrowserVisualAsRegressionWithHttpInfo
-
-> ApiResponse<BrowserVisualComparison> keepBrowserVisualAsRegressionWithHttpInfo(keepBrowserVisualAsRegressionRequest)
-
-Keep as regression
-
-Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-
-### Example
-
-```java
-// Import classes:
-import software.ste.sdk.generated.ApiClient;
-import software.ste.sdk.generated.ApiException;
-import software.ste.sdk.generated.ApiResponse;
-import software.ste.sdk.generated.Configuration;
-import software.ste.sdk.generated.auth.*;
-import software.ste.sdk.generated.models.*;
-import software.ste.sdk.generated.api.BrowserVisualReviewsApi;
-import software.ste.sdk.generated.api.BrowserVisualReviewsApi.*;
-
-public class Example {
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-        defaultClient.setBasePath("https://app.ste.software");
-
-        // Configure HTTP bearer authorization: BearerAuth
-        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
-        BearerAuth.setBearerToken("BEARER TOKEN");
-
-        BrowserVisualReviewsApi apiInstance = new BrowserVisualReviewsApi(defaultClient);
-        UUID comparisonId = UUID.randomUUID(); // UUID | Identifier of an immutable Browser visual comparison generation.
-        BrowserVisualKeepRegressionRequest browserVisualKeepRegressionRequest = new BrowserVisualKeepRegressionRequest(); // BrowserVisualKeepRegressionRequest |
-        try {
-            APIkeepBrowserVisualAsRegressionRequest request = APIkeepBrowserVisualAsRegressionRequest.newBuilder()
-                .comparisonId(comparisonId)
-                .browserVisualKeepRegressionRequest(browserVisualKeepRegressionRequest)
-                .build();
-            ApiResponse<BrowserVisualComparison> response = apiInstance.keepBrowserVisualAsRegressionWithHttpInfo(request);
-            System.out.println("Status code: " + response.getStatusCode());
-            System.out.println("Response headers: " + response.getHeaders());
-            System.out.println("Response body: " + response.getData());
-        } catch (ApiException e) {
-            System.err.println("Exception when calling BrowserVisualReviewsApi#keepBrowserVisualAsRegression");
-            System.err.println("Status code: " + e.getCode());
-            System.err.println("Response headers: " + e.getResponseHeaders());
-            System.err.println("Reason: " + e.getResponseBody());
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Parameters
-
-|    Name      |    Type       | Description   |     Notes    |
-|------------- | ------------- | ------------- | -------------|
-| keepBrowserVisualAsRegressionRequest | [**APIkeepBrowserVisualAsRegressionRequest**](BrowserVisualReviewsApi.md#APIkeepBrowserVisualAsRegressionRequest)|-|-|
-
-### Return type
-
-ApiResponse<[**BrowserVisualComparison**](BrowserVisualComparison.md)>
-
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Comparison marked as a confirmed regression. |  -  |
-| **0** | The request failed. |  -  |
-
-
-<a id="APIkeepBrowserVisualAsRegressionRequest"></a>
-## APIkeepBrowserVisualAsRegressionRequest
-### Properties
-
-|     Name      |    Type       | Description   |     Notes    |
-| ------------- | ------------- | ------------- | -------------|
-| **comparisonId** | **UUID** | Identifier of an immutable Browser visual comparison generation. | |
-| **browserVisualKeepRegressionRequest** | [**BrowserVisualKeepRegressionRequest**](BrowserVisualKeepRegressionRequest.md) |  | |
 
 
 

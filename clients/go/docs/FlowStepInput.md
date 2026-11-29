@@ -12,8 +12,9 @@ Name | Type | Description | Notes
 **UiMacroId** | Pointer to **NullableString** | A UUIDv7 identifier. Treat identifiers as opaque values. | [optional]
 **UiMacro** | Pointer to [**NullableBrowserMacroInput**](BrowserMacroInput.md) |  | [optional]
 **BrowserAction** | Pointer to [**NullableBrowserActionInput**](BrowserActionInput.md) |  | [optional]
-**StoreValues** | Pointer to **map[string]string** |  | [optional]
-**OverrideValues** | Pointer to **map[string]interface{}** |  | [optional]
+**StoreValues** | Pointer to **map[string]interface{}** | Values this step stores for later steps. A plain step maps a variable to a path (&#x60;\&quot;orderId\&quot;: \&quot;$.id\&quot;&#x60;). A step whose specification has cases names the case explicitly: &#x60;\&quot;orderId.express\&quot;: {\&quot;path\&quot;: \&quot;$.id\&quot;, \&quot;case\&quot;: \&quot;express delivery\&quot;}&#x60;. There is no implicit last case. A key the response does not have makes the variable missing: a later step that uses it is not sent and is an Execution error with the reason, and the Flow continues.  | [optional]
+**OverrideValues** | Pointer to **map[string]interface{}** | An exact &#x60;${name}&#x60; keeps the stored value&#39;s JSON type; inside text, values are inserted as text. | [optional]
+**OverrideCases** | Pointer to **map[string][]string** | For a step whose specification has cases: the case labels that receive each override. An override without an entry reaches every case. Fields cases cannot change (url, method, query, path; Streaming transport and endpoint) always reach every case.  | [optional]
 
 ## Methods
 
@@ -286,20 +287,20 @@ HasBrowserAction returns a boolean if a field has been set.
 UnsetBrowserAction ensures that no value is present for BrowserAction, not even an explicit nil
 ### GetStoreValues
 
-`func (o *FlowStepInput) GetStoreValues() map[string]string`
+`func (o *FlowStepInput) GetStoreValues() map[string]interface{}`
 
 GetStoreValues returns the StoreValues field if non-nil, zero value otherwise.
 
 ### GetStoreValuesOk
 
-`func (o *FlowStepInput) GetStoreValuesOk() (*map[string]string, bool)`
+`func (o *FlowStepInput) GetStoreValuesOk() (*map[string]interface{}, bool)`
 
 GetStoreValuesOk returns a tuple with the StoreValues field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetStoreValues
 
-`func (o *FlowStepInput) SetStoreValues(v map[string]string)`
+`func (o *FlowStepInput) SetStoreValues(v map[string]interface{})`
 
 SetStoreValues sets StoreValues field to given value.
 
@@ -333,6 +334,31 @@ SetOverrideValues sets OverrideValues field to given value.
 `func (o *FlowStepInput) HasOverrideValues() bool`
 
 HasOverrideValues returns a boolean if a field has been set.
+
+### GetOverrideCases
+
+`func (o *FlowStepInput) GetOverrideCases() map[string][]string`
+
+GetOverrideCases returns the OverrideCases field if non-nil, zero value otherwise.
+
+### GetOverrideCasesOk
+
+`func (o *FlowStepInput) GetOverrideCasesOk() (*map[string][]string, bool)`
+
+GetOverrideCasesOk returns a tuple with the OverrideCases field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetOverrideCases
+
+`func (o *FlowStepInput) SetOverrideCases(v map[string][]string)`
+
+SetOverrideCases sets OverrideCases field to given value.
+
+### HasOverrideCases
+
+`func (o *FlowStepInput) HasOverrideCases() bool`
+
+HasOverrideCases returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

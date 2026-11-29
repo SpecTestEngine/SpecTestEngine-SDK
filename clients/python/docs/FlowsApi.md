@@ -7,7 +7,6 @@ Method | HTTP request | Description
 [**capture_flow_step_attachment_visual_diff**](FlowsApi.md#capture_flow_step_attachment_visual_diff) | **POST** /test/flow/run/by-id/{flowId}/visual-diff-captures | Create a visual diff from a failed flow-step attachment assertion
 [**copy_flow_recovery_draft**](FlowsApi.md#copy_flow_recovery_draft) | **POST** /test/flow/run/saved/{runId}/recovery/copy | Recover an edited draft as an independent new Flow
 [**create_flow**](FlowsApi.md#create_flow) | **POST** /test/flow/create | Create a test flow
-[**create_flow_recovery**](FlowsApi.md#create_flow_recovery) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies
 [**delete_flow**](FlowsApi.md#delete_flow) | **DELETE** /test/flow/by-id | Delete a test flow
 [**get_flow**](FlowsApi.md#get_flow) | **GET** /test/flow/by-id/{flowId} | Get a test flow
 [**get_flow_recovery_current_dependency**](FlowsApi.md#get_flow_recovery_current_dependency) | **GET** /test/flow/run/saved/{runId}/recovery/current-dependency | Read one current safe Recovery dependency
@@ -17,11 +16,11 @@ Method | HTTP request | Description
 [**list_flow_recovery_dependencies**](FlowsApi.md#list_flow_recovery_dependencies) | **GET** /test/flow/run/saved/{runId}/recovery/dependencies | List historical dependency versions for Flow recovery
 [**list_flow_runs**](FlowsApi.md#list_flow_runs) | **GET** /test/flow/run/by-flow-id/{flowId}/page | List saved runs for a flow
 [**list_flows**](FlowsApi.md#list_flows) | **GET** /test/flow/page | List test flows
-[**preview_flow_recovery**](FlowsApi.md#preview_flow_recovery) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run
 [**restore_flow_recovery_draft**](FlowsApi.md#restore_flow_recovery_draft) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow
 [**review_flow_recovery**](FlowsApi.md#review_flow_recovery) | **GET** /test/flow/run/saved/{runId}/recovery/review | Review Flow Recovery for restore or independent copy
 [**run_flow**](FlowsApi.md#run_flow) | **POST** /test/flow/run/by-id/{flowId} | Run a saved flow
 [**run_flow_batch**](FlowsApi.md#run_flow_batch) | **POST** /test/flow/run/batch | Run multiple saved flows
+[**run_flow_recovery_draft**](FlowsApi.md#run_flow_recovery_draft) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it
 [**update_flow**](FlowsApi.md#update_flow) | **PUT** /test/flow/by-id | Replace a test flow
 
 
@@ -271,94 +270,6 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | The stored flow. |  -  |
-**0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **create_flow_recovery**
-> FlowRecoveryOperation create_flow_recovery(run_id, idempotency_key, flow_recovery_input)
-
-Recover a saved run as a new Flow and new dependency copies
-
-Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-
-### Example
-
-* Bearer (JWT) Authentication (BearerAuth):
-
-```python
-import spectestengine_sdk
-from spectestengine_sdk.models.flow_recovery_input import FlowRecoveryInput
-from spectestengine_sdk.models.flow_recovery_operation import FlowRecoveryOperation
-from spectestengine_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to https://app.ste.software
-# See configuration.py for a list of all supported configuration parameters.
-configuration = spectestengine_sdk.Configuration(
-    host = "https://app.ste.software"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization (JWT): BearerAuth
-configuration = spectestengine_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with spectestengine_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = spectestengine_sdk.FlowsApi(api_client)
-    run_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID |
-    idempotency_key = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID |
-    flow_recovery_input = spectestengine_sdk.FlowRecoveryInput() # FlowRecoveryInput |
-
-    try:
-        # Recover a saved run as a new Flow and new dependency copies
-        api_response = api_instance.create_flow_recovery(run_id, idempotency_key, flow_recovery_input)
-        print("The response of FlowsApi->create_flow_recovery:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling FlowsApi->create_flow_recovery: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **run_id** | **UUID**|  |
- **idempotency_key** | **UUID**|  |
- **flow_recovery_input** | [**FlowRecoveryInput**](FlowRecoveryInput.md)|  |
-
-### Return type
-
-[**FlowRecoveryOperation**](FlowRecoveryOperation.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | Confirmed completed operation; retries reuse its result identities. |  -  |
-**202** | Accepted or unconfirmed operation. Read its status; resume only this same intent explicitly. |  * Location -  <br>  |
-**409** | The request failed. |  -  |
-**422** | The request failed. |  -  |
-**429** | The request failed. |  -  |
 **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -906,7 +817,7 @@ Name | Type | Description  | Notes
 
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-**200** | Summary-shaped page, without nested DSL, binaries or worker authority. |  -  |
+**200** | Summary-shaped page, without nested DSL or binaries. |  -  |
 **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -1069,85 +980,6 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | A page of flow summaries. |  -  |
-**0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **preview_flow_recovery**
-> FlowRecoveryPreview preview_flow_recovery(run_id)
-
-Preview an independent Flow recovery from a saved run
-
-Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-
-### Example
-
-* Bearer (JWT) Authentication (BearerAuth):
-
-```python
-import spectestengine_sdk
-from spectestengine_sdk.models.flow_recovery_preview import FlowRecoveryPreview
-from spectestengine_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to https://app.ste.software
-# See configuration.py for a list of all supported configuration parameters.
-configuration = spectestengine_sdk.Configuration(
-    host = "https://app.ste.software"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization (JWT): BearerAuth
-configuration = spectestengine_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with spectestengine_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = spectestengine_sdk.FlowsApi(api_client)
-    run_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID |
-
-    try:
-        # Preview an independent Flow recovery from a saved run
-        api_response = api_instance.preview_flow_recovery(run_id)
-        print("The response of FlowsApi->preview_flow_recovery:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling FlowsApi->preview_flow_recovery: %s\n" % e)
-```
-
-
-
-### Parameters
-
-
-Name | Type | Description  | Notes
-------------- | ------------- | ------------- | -------------
- **run_id** | **UUID**|  |
-
-### Return type
-
-[**FlowRecoveryPreview**](FlowRecoveryPreview.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | Eligibility, historical definition, binding requirements and bounded dependency summaries. |  -  |
 **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
@@ -1469,6 +1301,88 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Complete evidence for every requested flow. |  -  |
+**0** | The request failed. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **run_flow_recovery_draft**
+> FlowRun run_flow_recovery_draft(run_id, flow_recovery_draft_input)
+
+Run an edited Flow Recovery draft without saving it
+
+Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+
+### Example
+
+* Bearer (JWT) Authentication (BearerAuth):
+
+```python
+import spectestengine_sdk
+from spectestengine_sdk.models.flow_recovery_draft_input import FlowRecoveryDraftInput
+from spectestengine_sdk.models.flow_run import FlowRun
+from spectestengine_sdk.rest import ApiException
+from pprint import pprint
+
+# Defining the host is optional and defaults to https://app.ste.software
+# See configuration.py for a list of all supported configuration parameters.
+configuration = spectestengine_sdk.Configuration(
+    host = "https://app.ste.software"
+)
+
+# The client must configure the authentication and authorization parameters
+# in accordance with the API server security policy.
+# Examples for each auth method are provided below, use the example that
+# satisfies your auth use case.
+
+# Configure Bearer authorization (JWT): BearerAuth
+configuration = spectestengine_sdk.Configuration(
+    access_token = os.environ["BEARER_TOKEN"]
+)
+
+# Enter a context with an instance of the API client
+with spectestengine_sdk.ApiClient(configuration) as api_client:
+    # Create an instance of the API class
+    api_instance = spectestengine_sdk.FlowsApi(api_client)
+    run_id = UUID('38400000-8cf0-11bd-b23e-10b96e4ef00d') # UUID |
+    flow_recovery_draft_input = spectestengine_sdk.FlowRecoveryDraftInput() # FlowRecoveryDraftInput |
+
+    try:
+        # Run an edited Flow Recovery draft without saving it
+        api_response = api_instance.run_flow_recovery_draft(run_id, flow_recovery_draft_input)
+        print("The response of FlowsApi->run_flow_recovery_draft:\n")
+        pprint(api_response)
+    except Exception as e:
+        print("Exception when calling FlowsApi->run_flow_recovery_draft: %s\n" % e)
+```
+
+
+
+### Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **run_id** | **UUID**|  |
+ **flow_recovery_draft_input** | [**FlowRecoveryDraftInput**](FlowRecoveryDraftInput.md)|  |
+
+### Return type
+
+[**FlowRun**](FlowRun.md)
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+### HTTP response details
+
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+**200** | Result of the draft run. |  -  |
 **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -21,8 +21,8 @@ var _ MappedNullable = &RequestChainRunInput{}
 // RequestChainRunInput struct for RequestChainRunInput
 type RequestChainRunInput struct {
 	OverrideValues map[string]interface{} `json:"overrideValues,omitempty"`
+	// Run-time text values for existing company global variables; the workflow's Global variables win over them.
 	GlobalVariables *map[string]string `json:"globalVariables,omitempty"`
-	GlobalVariableFallbacks *map[string]string `json:"globalVariableFallbacks,omitempty"`
 	DraftRequest *SavedRequestInput `json:"draftRequest,omitempty"`
 }
 
@@ -107,38 +107,6 @@ func (o *RequestChainRunInput) SetGlobalVariables(v map[string]string) {
 	o.GlobalVariables = &v
 }
 
-// GetGlobalVariableFallbacks returns the GlobalVariableFallbacks field value if set, zero value otherwise.
-func (o *RequestChainRunInput) GetGlobalVariableFallbacks() map[string]string {
-	if o == nil || IsNil(o.GlobalVariableFallbacks) {
-		var ret map[string]string
-		return ret
-	}
-	return *o.GlobalVariableFallbacks
-}
-
-// GetGlobalVariableFallbacksOk returns a tuple with the GlobalVariableFallbacks field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *RequestChainRunInput) GetGlobalVariableFallbacksOk() (*map[string]string, bool) {
-	if o == nil || IsNil(o.GlobalVariableFallbacks) {
-		return nil, false
-	}
-	return o.GlobalVariableFallbacks, true
-}
-
-// HasGlobalVariableFallbacks returns a boolean if a field has been set.
-func (o *RequestChainRunInput) HasGlobalVariableFallbacks() bool {
-	if o != nil && !IsNil(o.GlobalVariableFallbacks) {
-		return true
-	}
-
-	return false
-}
-
-// SetGlobalVariableFallbacks gets a reference to the given map[string]string and assigns it to the GlobalVariableFallbacks field.
-func (o *RequestChainRunInput) SetGlobalVariableFallbacks(v map[string]string) {
-	o.GlobalVariableFallbacks = &v
-}
-
 // GetDraftRequest returns the DraftRequest field value if set, zero value otherwise.
 func (o *RequestChainRunInput) GetDraftRequest() SavedRequestInput {
 	if o == nil || IsNil(o.DraftRequest) {
@@ -186,9 +154,6 @@ func (o RequestChainRunInput) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.GlobalVariables) {
 		toSerialize["globalVariables"] = o.GlobalVariables
-	}
-	if !IsNil(o.GlobalVariableFallbacks) {
-		toSerialize["globalVariableFallbacks"] = o.GlobalVariableFallbacks
 	}
 	if !IsNil(o.DraftRequest) {
 		toSerialize["draftRequest"] = o.DraftRequest

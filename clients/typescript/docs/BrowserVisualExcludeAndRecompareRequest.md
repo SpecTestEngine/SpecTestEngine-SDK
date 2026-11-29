@@ -6,7 +6,6 @@
 
 Name | Type
 ------------ | -------------
-`actionId` | string
 `expectedAssertionRevision` | number
 `excludedRegions` | [Array&lt;BrowserVisualExcludedRegion&gt;](BrowserVisualExcludedRegion.md)
 
@@ -17,7 +16,6 @@ import type { BrowserVisualExcludeAndRecompareRequest } from '@spectestengine/sd
 
 // TODO: Update the object below with actual values
 const example = {
-  "actionId": null,
   "expectedAssertionRevision": null,
   "excludedRegions": null,
 } satisfies BrowserVisualExcludeAndRecompareRequest

@@ -6,8 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Name** | **string** |  |
 **Description** | Pointer to **NullableString** |  | [optional]
-**Variables** | Pointer to **map[string]string** |  | [optional]
-**GlobalVariableFallbacks** | Pointer to **map[string]string** |  | [optional]
+**Variables** | Pointer to **map[string]interface{}** | Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with: &#x60;20&#x60; is a number and &#x60;\&quot;20\&quot;&#x60; a string. A field that is exactly &#x60;${name}&#x60; receives the value with its type; inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000 serialized characters per value. A run never writes values back.  | [optional]
 **Id** | **string** | A UUIDv7 identifier. Treat identifiers as opaque values. |
 **Nodes** | [**[]RequestNode**](RequestNode.md) |  |
 **CreatedAt** | **time.Time** |  |
@@ -89,20 +88,20 @@ HasDescription returns a boolean if a field has been set.
 UnsetDescription ensures that no value is present for Description, not even an explicit nil
 ### GetVariables
 
-`func (o *RequestWorkspace) GetVariables() map[string]string`
+`func (o *RequestWorkspace) GetVariables() map[string]interface{}`
 
 GetVariables returns the Variables field if non-nil, zero value otherwise.
 
 ### GetVariablesOk
 
-`func (o *RequestWorkspace) GetVariablesOk() (*map[string]string, bool)`
+`func (o *RequestWorkspace) GetVariablesOk() (*map[string]interface{}, bool)`
 
 GetVariablesOk returns a tuple with the Variables field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetVariables
 
-`func (o *RequestWorkspace) SetVariables(v map[string]string)`
+`func (o *RequestWorkspace) SetVariables(v map[string]interface{})`
 
 SetVariables sets Variables field to given value.
 
@@ -111,31 +110,6 @@ SetVariables sets Variables field to given value.
 `func (o *RequestWorkspace) HasVariables() bool`
 
 HasVariables returns a boolean if a field has been set.
-
-### GetGlobalVariableFallbacks
-
-`func (o *RequestWorkspace) GetGlobalVariableFallbacks() map[string]string`
-
-GetGlobalVariableFallbacks returns the GlobalVariableFallbacks field if non-nil, zero value otherwise.
-
-### GetGlobalVariableFallbacksOk
-
-`func (o *RequestWorkspace) GetGlobalVariableFallbacksOk() (*map[string]string, bool)`
-
-GetGlobalVariableFallbacksOk returns a tuple with the GlobalVariableFallbacks field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetGlobalVariableFallbacks
-
-`func (o *RequestWorkspace) SetGlobalVariableFallbacks(v map[string]string)`
-
-SetGlobalVariableFallbacks sets GlobalVariableFallbacks field to given value.
-
-### HasGlobalVariableFallbacks
-
-`func (o *RequestWorkspace) HasGlobalVariableFallbacks() bool`
-
-HasGlobalVariableFallbacks returns a boolean if a field has been set.
 
 ### GetId
 

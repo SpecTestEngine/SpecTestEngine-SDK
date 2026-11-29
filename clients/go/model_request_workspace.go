@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -25,8 +25,8 @@ var _ MappedNullable = &RequestWorkspace{}
 type RequestWorkspace struct {
 	Name string `json:"name"`
 	Description NullableString `json:"description,omitempty"`
-	Variables *map[string]string `json:"variables,omitempty"`
-	GlobalVariableFallbacks *map[string]string `json:"globalVariableFallbacks,omitempty"`
+	// Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with: `20` is a number and `\"20\"` a string. A field that is exactly `${name}` receives the value with its type; inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000 serialized characters per value. A run never writes values back.
+	Variables map[string]interface{} `json:"variables,omitempty"`
 	// A UUIDv7 identifier. Treat identifiers as opaque values.
 	Id string `json:"id"`
 	Nodes []RequestNode `json:"nodes"`
@@ -125,19 +125,19 @@ func (o *RequestWorkspace) UnsetDescription() {
 }
 
 // GetVariables returns the Variables field value if set, zero value otherwise.
-func (o *RequestWorkspace) GetVariables() map[string]string {
+func (o *RequestWorkspace) GetVariables() map[string]interface{} {
 	if o == nil || IsNil(o.Variables) {
-		var ret map[string]string
+		var ret map[string]interface{}
 		return ret
 	}
-	return *o.Variables
+	return o.Variables
 }
 
 // GetVariablesOk returns a tuple with the Variables field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *RequestWorkspace) GetVariablesOk() (*map[string]string, bool) {
+func (o *RequestWorkspace) GetVariablesOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Variables) {
-		return nil, false
+		return map[string]interface{}{}, false
 	}
 	return o.Variables, true
 }
@@ -151,41 +151,9 @@ func (o *RequestWorkspace) HasVariables() bool {
 	return false
 }
 
-// SetVariables gets a reference to the given map[string]string and assigns it to the Variables field.
-func (o *RequestWorkspace) SetVariables(v map[string]string) {
-	o.Variables = &v
-}
-
-// GetGlobalVariableFallbacks returns the GlobalVariableFallbacks field value if set, zero value otherwise.
-func (o *RequestWorkspace) GetGlobalVariableFallbacks() map[string]string {
-	if o == nil || IsNil(o.GlobalVariableFallbacks) {
-		var ret map[string]string
-		return ret
-	}
-	return *o.GlobalVariableFallbacks
-}
-
-// GetGlobalVariableFallbacksOk returns a tuple with the GlobalVariableFallbacks field value if set, nil otherwise
-// and a boolean to check if the value has been set.
-func (o *RequestWorkspace) GetGlobalVariableFallbacksOk() (*map[string]string, bool) {
-	if o == nil || IsNil(o.GlobalVariableFallbacks) {
-		return nil, false
-	}
-	return o.GlobalVariableFallbacks, true
-}
-
-// HasGlobalVariableFallbacks returns a boolean if a field has been set.
-func (o *RequestWorkspace) HasGlobalVariableFallbacks() bool {
-	if o != nil && !IsNil(o.GlobalVariableFallbacks) {
-		return true
-	}
-
-	return false
-}
-
-// SetGlobalVariableFallbacks gets a reference to the given map[string]string and assigns it to the GlobalVariableFallbacks field.
-func (o *RequestWorkspace) SetGlobalVariableFallbacks(v map[string]string) {
-	o.GlobalVariableFallbacks = &v
+// SetVariables gets a reference to the given map[string]interface{} and assigns it to the Variables field.
+func (o *RequestWorkspace) SetVariables(v map[string]interface{}) {
+	o.Variables = v
 }
 
 // GetId returns the Id field value
@@ -300,9 +268,6 @@ func (o RequestWorkspace) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Variables) {
 		toSerialize["variables"] = o.Variables
-	}
-	if !IsNil(o.GlobalVariableFallbacks) {
-		toSerialize["globalVariableFallbacks"] = o.GlobalVariableFallbacks
 	}
 	toSerialize["id"] = o.Id
 	toSerialize["nodes"] = o.Nodes

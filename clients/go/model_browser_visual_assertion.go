@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -36,6 +36,7 @@ type BrowserVisualAssertion struct {
 	MoveTolerancePx NullableFloat64 `json:"moveTolerancePx,omitempty"`
 	Bounds NullableBrowserVisualBounds `json:"bounds,omitempty"`
 	ExcludedRegions []BrowserVisualExcludedRegion `json:"excludedRegions"`
+	Elements []BrowserVisualElement `json:"elements,omitempty"`
 }
 
 type _BrowserVisualAssertion BrowserVisualAssertion
@@ -564,6 +565,39 @@ func (o *BrowserVisualAssertion) SetExcludedRegions(v []BrowserVisualExcludedReg
 	o.ExcludedRegions = v
 }
 
+// GetElements returns the Elements field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BrowserVisualAssertion) GetElements() []BrowserVisualElement {
+	if o == nil {
+		var ret []BrowserVisualElement
+		return ret
+	}
+	return o.Elements
+}
+
+// GetElementsOk returns a tuple with the Elements field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BrowserVisualAssertion) GetElementsOk() ([]BrowserVisualElement, bool) {
+	if o == nil || IsNil(o.Elements) {
+		return nil, false
+	}
+	return o.Elements, true
+}
+
+// HasElements returns a boolean if a field has been set.
+func (o *BrowserVisualAssertion) HasElements() bool {
+	if o != nil && !IsNil(o.Elements) {
+		return true
+	}
+
+	return false
+}
+
+// SetElements gets a reference to the given []BrowserVisualElement and assigns it to the Elements field.
+func (o *BrowserVisualAssertion) SetElements(v []BrowserVisualElement) {
+	o.Elements = v
+}
+
 func (o BrowserVisualAssertion) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -610,6 +644,9 @@ func (o BrowserVisualAssertion) ToMap() (map[string]interface{}, error) {
 		toSerialize["bounds"] = o.Bounds.Get()
 	}
 	toSerialize["excludedRegions"] = o.ExcludedRegions
+	if o.Elements != nil {
+		toSerialize["elements"] = o.Elements
+	}
 	return toSerialize, nil
 }
 

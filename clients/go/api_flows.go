@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -64,21 +64,6 @@ type FlowsAPI interface {
 	// CreateFlowExecute executes the request
 	//  @return Flow
 	CreateFlowExecute(r ApiCreateFlowRequest) (*Flow, *http.Response, error)
-
-	/*
-	CreateFlowRecovery Recover a saved run as a new Flow and new dependency copies
-
-	Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param runId
-	@return ApiCreateFlowRecoveryRequest
-	*/
-	CreateFlowRecovery(ctx context.Context, runId string) ApiCreateFlowRecoveryRequest
-
-	// CreateFlowRecoveryExecute executes the request
-	//  @return FlowRecoveryOperation
-	CreateFlowRecoveryExecute(r ApiCreateFlowRecoveryRequest) (*FlowRecoveryOperation, *http.Response, error)
 
 	/*
 	DeleteFlow Delete a test flow
@@ -196,21 +181,6 @@ type FlowsAPI interface {
 	ListFlowsExecute(r ApiListFlowsRequest) (*FlowPage, *http.Response, error)
 
 	/*
-	PreviewFlowRecovery Preview an independent Flow recovery from a saved run
-
-	Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param runId
-	@return ApiPreviewFlowRecoveryRequest
-	*/
-	PreviewFlowRecovery(ctx context.Context, runId string) ApiPreviewFlowRecoveryRequest
-
-	// PreviewFlowRecoveryExecute executes the request
-	//  @return FlowRecoveryPreview
-	PreviewFlowRecoveryExecute(r ApiPreviewFlowRecoveryRequest) (*FlowRecoveryPreview, *http.Response, error)
-
-	/*
 	RestoreFlowRecoveryDraft Restore an edited historical Flow into the current Flow
 
 	Updates the original Flow and selected original dependencies. Shared consumers are affected. Requires current resource update authority. Added saved references stay unchanged. Owner-local receipts make the same exact key/body resumable; some originals may already be updated after a partial failure. No automatic rollback or execution. Mode must be RESTORE. Retain the identical reviewed body and UUID key; GET status never resumes writes.
@@ -264,6 +234,21 @@ type FlowsAPI interface {
 	// RunFlowBatchExecute executes the request
 	//  @return []FlowRun
 	RunFlowBatchExecute(r ApiRunFlowBatchRequest) ([]FlowRun, *http.Response, error)
+
+	/*
+	RunFlowRecoveryDraft Run an edited Flow Recovery draft without saving it
+
+	Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param runId
+	@return ApiRunFlowRecoveryDraftRequest
+	*/
+	RunFlowRecoveryDraft(ctx context.Context, runId string) ApiRunFlowRecoveryDraftRequest
+
+	// RunFlowRecoveryDraftExecute executes the request
+	//  @return FlowRun
+	RunFlowRecoveryDraftExecute(r ApiRunFlowRecoveryDraftRequest) (*FlowRun, *http.Response, error)
 
 	/*
 	UpdateFlow Replace a test flow
@@ -651,171 +636,6 @@ func (a *FlowsAPIService) CreateFlowExecute(r ApiCreateFlowRequest) (*Flow, *htt
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
-		}
-			var v ProblemDetails
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-type ApiCreateFlowRecoveryRequest struct {
-	ctx context.Context
-	ApiService FlowsAPI
-	runId string
-	idempotencyKey *string
-	flowRecoveryInput *FlowRecoveryInput
-}
-
-func (r ApiCreateFlowRecoveryRequest) IdempotencyKey(idempotencyKey string) ApiCreateFlowRecoveryRequest {
-	r.idempotencyKey = &idempotencyKey
-	return r
-}
-
-func (r ApiCreateFlowRecoveryRequest) FlowRecoveryInput(flowRecoveryInput FlowRecoveryInput) ApiCreateFlowRecoveryRequest {
-	r.flowRecoveryInput = &flowRecoveryInput
-	return r
-}
-
-func (r ApiCreateFlowRecoveryRequest) Execute() (*FlowRecoveryOperation, *http.Response, error) {
-	return r.ApiService.CreateFlowRecoveryExecute(r)
-}
-
-/*
-CreateFlowRecovery Recover a saved run as a new Flow and new dependency copies
-
-Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param runId
- @return ApiCreateFlowRecoveryRequest
-*/
-func (a *FlowsAPIService) CreateFlowRecovery(ctx context.Context, runId string) ApiCreateFlowRecoveryRequest {
-	return ApiCreateFlowRecoveryRequest{
-		ApiService: a,
-		ctx: ctx,
-		runId: runId,
-	}
-}
-
-// Execute executes the request
-//  @return FlowRecoveryOperation
-func (a *FlowsAPIService) CreateFlowRecoveryExecute(r ApiCreateFlowRecoveryRequest) (*FlowRecoveryOperation, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodPost
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *FlowRecoveryOperation
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "FlowsAPIService.CreateFlowRecovery")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/test/flow/run/saved/{runId}/recovery"
-	localVarPath = strings.Replace(localVarPath, "{"+"runId"+"}", url.PathEscape(parameterValueToString(r.runId, "runId")), -1)
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-	if r.idempotencyKey == nil {
-		return localVarReturnValue, nil, reportError("idempotencyKey is required and must be specified")
-	}
-	if r.flowRecoveryInput == nil {
-		return localVarReturnValue, nil, reportError("flowRecoveryInput is required and must be specified")
-	}
-
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"application/json"}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	parameterAddToHeaderOrQuery(localVarHeaderParams, "Idempotency-Key", r.idempotencyKey, "simple", "")
-	// body params
-	localVarPostBody = r.flowRecoveryInput
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 409 {
-			var v ProblemDetails
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 422 {
-			var v ProblemDetails
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 429 {
-			var v ProblemDetails
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 			var v ProblemDetails
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -1945,117 +1765,6 @@ func (a *FlowsAPIService) ListFlowsExecute(r ApiListFlowsRequest) (*FlowPage, *h
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiPreviewFlowRecoveryRequest struct {
-	ctx context.Context
-	ApiService FlowsAPI
-	runId string
-}
-
-func (r ApiPreviewFlowRecoveryRequest) Execute() (*FlowRecoveryPreview, *http.Response, error) {
-	return r.ApiService.PreviewFlowRecoveryExecute(r)
-}
-
-/*
-PreviewFlowRecovery Preview an independent Flow recovery from a saved run
-
-Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param runId
- @return ApiPreviewFlowRecoveryRequest
-*/
-func (a *FlowsAPIService) PreviewFlowRecovery(ctx context.Context, runId string) ApiPreviewFlowRecoveryRequest {
-	return ApiPreviewFlowRecoveryRequest{
-		ApiService: a,
-		ctx: ctx,
-		runId: runId,
-	}
-}
-
-// Execute executes the request
-//  @return FlowRecoveryPreview
-func (a *FlowsAPIService) PreviewFlowRecoveryExecute(r ApiPreviewFlowRecoveryRequest) (*FlowRecoveryPreview, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodGet
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *FlowRecoveryPreview
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "FlowsAPIService.PreviewFlowRecovery")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/test/flow/run/saved/{runId}/recovery/preview"
-	localVarPath = strings.Replace(localVarPath, "{"+"runId"+"}", url.PathEscape(parameterValueToString(r.runId, "runId")), -1)
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-			var v ProblemDetails
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
 type ApiRestoreFlowRecoveryDraftRequest struct {
 	ctx context.Context
 	ApiService FlowsAPI
@@ -2493,6 +2202,128 @@ func (a *FlowsAPIService) RunFlowBatchExecute(r ApiRunFlowBatchRequest) ([]FlowR
 	}
 	// body params
 	localVarPostBody = r.runFlowBatchRequest
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+			var v ProblemDetails
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiRunFlowRecoveryDraftRequest struct {
+	ctx context.Context
+	ApiService FlowsAPI
+	runId string
+	flowRecoveryDraftInput *FlowRecoveryDraftInput
+}
+
+func (r ApiRunFlowRecoveryDraftRequest) FlowRecoveryDraftInput(flowRecoveryDraftInput FlowRecoveryDraftInput) ApiRunFlowRecoveryDraftRequest {
+	r.flowRecoveryDraftInput = &flowRecoveryDraftInput
+	return r
+}
+
+func (r ApiRunFlowRecoveryDraftRequest) Execute() (*FlowRun, *http.Response, error) {
+	return r.ApiService.RunFlowRecoveryDraftExecute(r)
+}
+
+/*
+RunFlowRecoveryDraft Run an edited Flow Recovery draft without saving it
+
+Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param runId
+ @return ApiRunFlowRecoveryDraftRequest
+*/
+func (a *FlowsAPIService) RunFlowRecoveryDraft(ctx context.Context, runId string) ApiRunFlowRecoveryDraftRequest {
+	return ApiRunFlowRecoveryDraftRequest{
+		ApiService: a,
+		ctx: ctx,
+		runId: runId,
+	}
+}
+
+// Execute executes the request
+//  @return FlowRun
+func (a *FlowsAPIService) RunFlowRecoveryDraftExecute(r ApiRunFlowRecoveryDraftRequest) (*FlowRun, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *FlowRun
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "FlowsAPIService.RunFlowRecoveryDraft")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/test/flow/run/saved/{runId}/recovery/draft-run"
+	localVarPath = strings.Replace(localVarPath, "{"+"runId"+"}", url.PathEscape(parameterValueToString(r.runId, "runId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.flowRecoveryDraftInput == nil {
+		return localVarReturnValue, nil, reportError("flowRecoveryDraftInput is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.flowRecoveryDraftInput
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

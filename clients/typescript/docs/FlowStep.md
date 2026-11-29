@@ -33,8 +33,9 @@ Name | Type
 `expectedNetworkPolicy` | string
 `visualAssertion` | [BrowserVisualAssertion](BrowserVisualAssertion.md)
 `expectedNetworkCalls` | [Array&lt;BrowserNetworkExpectation&gt;](BrowserNetworkExpectation.md)
-`storeValues` | { [key: string]: string; }
+`storeValues` | { [key: string]: any; }
 `overrideValues` | { [key: string]: any; }
+`overrideCases` | { [key: string]: Array&lt;string&gt;; }
 
 ## Example
 
@@ -72,6 +73,7 @@ const example = {
   "expectedNetworkCalls": null,
   "storeValues": null,
   "overrideValues": null,
+  "overrideCases": null,
 } satisfies FlowStep
 
 console.log(example)

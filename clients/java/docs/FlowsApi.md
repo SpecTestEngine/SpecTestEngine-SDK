@@ -10,8 +10,6 @@ All URIs are relative to *https://app.ste.software*
 | [**copyFlowRecoveryDraftWithHttpInfo**](FlowsApi.md#copyFlowRecoveryDraftWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery/copy | Recover an edited draft as an independent new Flow |
 | [**createFlow**](FlowsApi.md#createFlow) | **POST** /test/flow/create | Create a test flow |
 | [**createFlowWithHttpInfo**](FlowsApi.md#createFlowWithHttpInfo) | **POST** /test/flow/create | Create a test flow |
-| [**createFlowRecovery**](FlowsApi.md#createFlowRecovery) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies |
-| [**createFlowRecoveryWithHttpInfo**](FlowsApi.md#createFlowRecoveryWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies |
 | [**deleteFlow**](FlowsApi.md#deleteFlow) | **DELETE** /test/flow/by-id | Delete a test flow |
 | [**deleteFlowWithHttpInfo**](FlowsApi.md#deleteFlowWithHttpInfo) | **DELETE** /test/flow/by-id | Delete a test flow |
 | [**getFlow**](FlowsApi.md#getFlow) | **GET** /test/flow/by-id/{flowId} | Get a test flow |
@@ -30,8 +28,6 @@ All URIs are relative to *https://app.ste.software*
 | [**listFlowRunsWithHttpInfo**](FlowsApi.md#listFlowRunsWithHttpInfo) | **GET** /test/flow/run/by-flow-id/{flowId}/page | List saved runs for a flow |
 | [**listFlows**](FlowsApi.md#listFlows) | **GET** /test/flow/page | List test flows |
 | [**listFlowsWithHttpInfo**](FlowsApi.md#listFlowsWithHttpInfo) | **GET** /test/flow/page | List test flows |
-| [**previewFlowRecovery**](FlowsApi.md#previewFlowRecovery) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run |
-| [**previewFlowRecoveryWithHttpInfo**](FlowsApi.md#previewFlowRecoveryWithHttpInfo) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run |
 | [**restoreFlowRecoveryDraft**](FlowsApi.md#restoreFlowRecoveryDraft) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow |
 | [**restoreFlowRecoveryDraftWithHttpInfo**](FlowsApi.md#restoreFlowRecoveryDraftWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow |
 | [**reviewFlowRecovery**](FlowsApi.md#reviewFlowRecovery) | **GET** /test/flow/run/saved/{runId}/recovery/review | Review Flow Recovery for restore or independent copy |
@@ -40,6 +36,8 @@ All URIs are relative to *https://app.ste.software*
 | [**runFlowWithHttpInfo**](FlowsApi.md#runFlowWithHttpInfo) | **POST** /test/flow/run/by-id/{flowId} | Run a saved flow |
 | [**runFlowBatch**](FlowsApi.md#runFlowBatch) | **POST** /test/flow/run/batch | Run multiple saved flows |
 | [**runFlowBatchWithHttpInfo**](FlowsApi.md#runFlowBatchWithHttpInfo) | **POST** /test/flow/run/batch | Run multiple saved flows |
+| [**runFlowRecoveryDraft**](FlowsApi.md#runFlowRecoveryDraft) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it |
+| [**runFlowRecoveryDraftWithHttpInfo**](FlowsApi.md#runFlowRecoveryDraftWithHttpInfo) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it |
 | [**updateFlow**](FlowsApi.md#updateFlow) | **PUT** /test/flow/by-id | Replace a test flow |
 | [**updateFlowWithHttpInfo**](FlowsApi.md#updateFlowWithHttpInfo) | **PUT** /test/flow/by-id | Replace a test flow |
 
@@ -551,186 +549,6 @@ ApiResponse<[**Flow**](Flow.md)>
 | **flowInput** | [**FlowInput**](FlowInput.md) |  | |
 | **format** | [**ContentFormat**](.md) | Serialization format used for the returned specification source. | [optional] [default to JSON] [enum: JSON, YAML, XML] |
 | **idempotencyKey** | **UUID** | A caller-generated UUID retained for safe write retries where supported. | [optional] |
-
-
-
-## createFlowRecovery
-
-> FlowRecoveryOperation createFlowRecovery(createFlowRecoveryRequest)
-
-Recover a saved run as a new Flow and new dependency copies
-
-Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-
-### Example
-
-```java
-// Import classes:
-import software.ste.sdk.generated.ApiClient;
-import software.ste.sdk.generated.ApiException;
-import software.ste.sdk.generated.Configuration;
-import software.ste.sdk.generated.auth.*;
-import software.ste.sdk.generated.models.*;
-import software.ste.sdk.generated.api.FlowsApi;
-import software.ste.sdk.generated.api.FlowsApi.*;
-
-public class Example {
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-        defaultClient.setBasePath("https://app.ste.software");
-
-        // Configure HTTP bearer authorization: BearerAuth
-        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
-        BearerAuth.setBearerToken("BEARER TOKEN");
-
-        FlowsApi apiInstance = new FlowsApi(defaultClient);
-        UUID runId = UUID.randomUUID(); // UUID |
-        UUID idempotencyKey = UUID.randomUUID(); // UUID |
-        FlowRecoveryInput flowRecoveryInput = new FlowRecoveryInput(); // FlowRecoveryInput |
-        try {
-            APIcreateFlowRecoveryRequest request = APIcreateFlowRecoveryRequest.newBuilder()
-                .runId(runId)
-                .idempotencyKey(idempotencyKey)
-                .flowRecoveryInput(flowRecoveryInput)
-                .build();
-            FlowRecoveryOperation result = apiInstance.createFlowRecovery(request);
-            System.out.println(result);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling FlowsApi#createFlowRecovery");
-            System.err.println("Status code: " + e.getCode());
-            System.err.println("Reason: " + e.getResponseBody());
-            System.err.println("Response headers: " + e.getResponseHeaders());
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Parameters
-
-|    Name      |    Type       | Description   |     Notes    |
-|------------- | ------------- | ------------- | -------------|
-| createFlowRecoveryRequest | [**APIcreateFlowRecoveryRequest**](FlowsApi.md#APIcreateFlowRecoveryRequest)|-|-|
-
-### Return type
-
-[**FlowRecoveryOperation**](FlowRecoveryOperation.md)
-
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Confirmed completed operation; retries reuse its result identities. |  -  |
-| **202** | Accepted or unconfirmed operation. Read its status; resume only this same intent explicitly. |  * Location -  <br>  |
-| **409** | The request failed. |  -  |
-| **422** | The request failed. |  -  |
-| **429** | The request failed. |  -  |
-| **0** | The request failed. |  -  |
-
-## createFlowRecoveryWithHttpInfo
-
-> ApiResponse<FlowRecoveryOperation> createFlowRecoveryWithHttpInfo(createFlowRecoveryRequest)
-
-Recover a saved run as a new Flow and new dependency copies
-
-Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-
-### Example
-
-```java
-// Import classes:
-import software.ste.sdk.generated.ApiClient;
-import software.ste.sdk.generated.ApiException;
-import software.ste.sdk.generated.ApiResponse;
-import software.ste.sdk.generated.Configuration;
-import software.ste.sdk.generated.auth.*;
-import software.ste.sdk.generated.models.*;
-import software.ste.sdk.generated.api.FlowsApi;
-import software.ste.sdk.generated.api.FlowsApi.*;
-
-public class Example {
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-        defaultClient.setBasePath("https://app.ste.software");
-
-        // Configure HTTP bearer authorization: BearerAuth
-        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
-        BearerAuth.setBearerToken("BEARER TOKEN");
-
-        FlowsApi apiInstance = new FlowsApi(defaultClient);
-        UUID runId = UUID.randomUUID(); // UUID |
-        UUID idempotencyKey = UUID.randomUUID(); // UUID |
-        FlowRecoveryInput flowRecoveryInput = new FlowRecoveryInput(); // FlowRecoveryInput |
-        try {
-            APIcreateFlowRecoveryRequest request = APIcreateFlowRecoveryRequest.newBuilder()
-                .runId(runId)
-                .idempotencyKey(idempotencyKey)
-                .flowRecoveryInput(flowRecoveryInput)
-                .build();
-            ApiResponse<FlowRecoveryOperation> response = apiInstance.createFlowRecoveryWithHttpInfo(request);
-            System.out.println("Status code: " + response.getStatusCode());
-            System.out.println("Response headers: " + response.getHeaders());
-            System.out.println("Response body: " + response.getData());
-        } catch (ApiException e) {
-            System.err.println("Exception when calling FlowsApi#createFlowRecovery");
-            System.err.println("Status code: " + e.getCode());
-            System.err.println("Response headers: " + e.getResponseHeaders());
-            System.err.println("Reason: " + e.getResponseBody());
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Parameters
-
-|    Name      |    Type       | Description   |     Notes    |
-|------------- | ------------- | ------------- | -------------|
-| createFlowRecoveryRequest | [**APIcreateFlowRecoveryRequest**](FlowsApi.md#APIcreateFlowRecoveryRequest)|-|-|
-
-### Return type
-
-ApiResponse<[**FlowRecoveryOperation**](FlowRecoveryOperation.md)>
-
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Confirmed completed operation; retries reuse its result identities. |  -  |
-| **202** | Accepted or unconfirmed operation. Read its status; resume only this same intent explicitly. |  * Location -  <br>  |
-| **409** | The request failed. |  -  |
-| **422** | The request failed. |  -  |
-| **429** | The request failed. |  -  |
-| **0** | The request failed. |  -  |
-
-
-<a id="APIcreateFlowRecoveryRequest"></a>
-## APIcreateFlowRecoveryRequest
-### Properties
-
-|     Name      |    Type       | Description   |     Notes    |
-| ------------- | ------------- | ------------- | -------------|
-| **runId** | **UUID** |  | |
-| **idempotencyKey** | **UUID** |  | |
-| **flowRecoveryInput** | [**FlowRecoveryInput**](FlowRecoveryInput.md) |  | |
 
 
 
@@ -1773,7 +1591,7 @@ public class Example {
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | Summary-shaped page, without nested DSL, binaries or worker authority. |  -  |
+| **200** | Summary-shaped page, without nested DSL or binaries. |  -  |
 | **0** | The request failed. |  -  |
 
 ## listFlowRecoveryDependenciesWithHttpInfo
@@ -1852,7 +1670,7 @@ ApiResponse<[**FlowRecoveryDependencyPage**](FlowRecoveryDependencyPage.md)>
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | Summary-shaped page, without nested DSL, binaries or worker authority. |  -  |
+| **200** | Summary-shaped page, without nested DSL or binaries. |  -  |
 | **0** | The request failed. |  -  |
 
 
@@ -2201,168 +2019,6 @@ ApiResponse<[**FlowPage**](FlowPage.md)>
 | **page** | **Integer** | Zero-based page index. | [optional] [default to 0] |
 | **size** | **Integer** | Maximum number of results returned in one page. | [optional] [default to 20] |
 | **search** | **String** | Case-insensitive server-side search within the active project. | [optional] |
-
-
-
-## previewFlowRecovery
-
-> FlowRecoveryPreview previewFlowRecovery(previewFlowRecoveryRequest)
-
-Preview an independent Flow recovery from a saved run
-
-Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-
-### Example
-
-```java
-// Import classes:
-import software.ste.sdk.generated.ApiClient;
-import software.ste.sdk.generated.ApiException;
-import software.ste.sdk.generated.Configuration;
-import software.ste.sdk.generated.auth.*;
-import software.ste.sdk.generated.models.*;
-import software.ste.sdk.generated.api.FlowsApi;
-import software.ste.sdk.generated.api.FlowsApi.*;
-
-public class Example {
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-        defaultClient.setBasePath("https://app.ste.software");
-
-        // Configure HTTP bearer authorization: BearerAuth
-        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
-        BearerAuth.setBearerToken("BEARER TOKEN");
-
-        FlowsApi apiInstance = new FlowsApi(defaultClient);
-        UUID runId = UUID.randomUUID(); // UUID |
-        try {
-            APIpreviewFlowRecoveryRequest request = APIpreviewFlowRecoveryRequest.newBuilder()
-                .runId(runId)
-                .build();
-            FlowRecoveryPreview result = apiInstance.previewFlowRecovery(request);
-            System.out.println(result);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling FlowsApi#previewFlowRecovery");
-            System.err.println("Status code: " + e.getCode());
-            System.err.println("Reason: " + e.getResponseBody());
-            System.err.println("Response headers: " + e.getResponseHeaders());
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Parameters
-
-|    Name      |    Type       | Description   |     Notes    |
-|------------- | ------------- | ------------- | -------------|
-| previewFlowRecoveryRequest | [**APIpreviewFlowRecoveryRequest**](FlowsApi.md#APIpreviewFlowRecoveryRequest)|-|-|
-
-### Return type
-
-[**FlowRecoveryPreview**](FlowRecoveryPreview.md)
-
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Eligibility, historical definition, binding requirements and bounded dependency summaries. |  -  |
-| **0** | The request failed. |  -  |
-
-## previewFlowRecoveryWithHttpInfo
-
-> ApiResponse<FlowRecoveryPreview> previewFlowRecoveryWithHttpInfo(previewFlowRecoveryRequest)
-
-Preview an independent Flow recovery from a saved run
-
-Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-
-### Example
-
-```java
-// Import classes:
-import software.ste.sdk.generated.ApiClient;
-import software.ste.sdk.generated.ApiException;
-import software.ste.sdk.generated.ApiResponse;
-import software.ste.sdk.generated.Configuration;
-import software.ste.sdk.generated.auth.*;
-import software.ste.sdk.generated.models.*;
-import software.ste.sdk.generated.api.FlowsApi;
-import software.ste.sdk.generated.api.FlowsApi.*;
-
-public class Example {
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-        defaultClient.setBasePath("https://app.ste.software");
-
-        // Configure HTTP bearer authorization: BearerAuth
-        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
-        BearerAuth.setBearerToken("BEARER TOKEN");
-
-        FlowsApi apiInstance = new FlowsApi(defaultClient);
-        UUID runId = UUID.randomUUID(); // UUID |
-        try {
-            APIpreviewFlowRecoveryRequest request = APIpreviewFlowRecoveryRequest.newBuilder()
-                .runId(runId)
-                .build();
-            ApiResponse<FlowRecoveryPreview> response = apiInstance.previewFlowRecoveryWithHttpInfo(request);
-            System.out.println("Status code: " + response.getStatusCode());
-            System.out.println("Response headers: " + response.getHeaders());
-            System.out.println("Response body: " + response.getData());
-        } catch (ApiException e) {
-            System.err.println("Exception when calling FlowsApi#previewFlowRecovery");
-            System.err.println("Status code: " + e.getCode());
-            System.err.println("Response headers: " + e.getResponseHeaders());
-            System.err.println("Reason: " + e.getResponseBody());
-            e.printStackTrace();
-        }
-    }
-}
-```
-
-### Parameters
-
-|    Name      |    Type       | Description   |     Notes    |
-|------------- | ------------- | ------------- | -------------|
-| previewFlowRecoveryRequest | [**APIpreviewFlowRecoveryRequest**](FlowsApi.md#APIpreviewFlowRecoveryRequest)|-|-|
-
-### Return type
-
-ApiResponse<[**FlowRecoveryPreview**](FlowRecoveryPreview.md)>
-
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Eligibility, historical definition, binding requirements and bounded dependency summaries. |  -  |
-| **0** | The request failed. |  -  |
-
-
-<a id="APIpreviewFlowRecoveryRequest"></a>
-## APIpreviewFlowRecoveryRequest
-### Properties
-
-|     Name      |    Type       | Description   |     Notes    |
-| ------------- | ------------- | ------------- | -------------|
-| **runId** | **UUID** |  | |
 
 
 
@@ -3020,6 +2676,173 @@ ApiResponse<[**List&lt;FlowRun&gt;**](FlowRun.md)>
 |     Name      |    Type       | Description   |     Notes    |
 | ------------- | ------------- | ------------- | -------------|
 | **runFlowBatchRequest** | [**RunFlowBatchRequest**](RunFlowBatchRequest.md) |  | |
+
+
+
+## runFlowRecoveryDraft
+
+> FlowRun runFlowRecoveryDraft(runFlowRecoveryDraftRequest)
+
+Run an edited Flow Recovery draft without saving it
+
+Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+
+### Example
+
+```java
+// Import classes:
+import software.ste.sdk.generated.ApiClient;
+import software.ste.sdk.generated.ApiException;
+import software.ste.sdk.generated.Configuration;
+import software.ste.sdk.generated.auth.*;
+import software.ste.sdk.generated.models.*;
+import software.ste.sdk.generated.api.FlowsApi;
+import software.ste.sdk.generated.api.FlowsApi.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("https://app.ste.software");
+
+        // Configure HTTP bearer authorization: BearerAuth
+        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
+        BearerAuth.setBearerToken("BEARER TOKEN");
+
+        FlowsApi apiInstance = new FlowsApi(defaultClient);
+        UUID runId = UUID.randomUUID(); // UUID |
+        FlowRecoveryDraftInput flowRecoveryDraftInput = new FlowRecoveryDraftInput(); // FlowRecoveryDraftInput |
+        try {
+            APIrunFlowRecoveryDraftRequest request = APIrunFlowRecoveryDraftRequest.newBuilder()
+                .runId(runId)
+                .flowRecoveryDraftInput(flowRecoveryDraftInput)
+                .build();
+            FlowRun result = apiInstance.runFlowRecoveryDraft(request);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling FlowsApi#runFlowRecoveryDraft");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Reason: " + e.getResponseBody());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| runFlowRecoveryDraftRequest | [**APIrunFlowRecoveryDraftRequest**](FlowsApi.md#APIrunFlowRecoveryDraftRequest)|-|-|
+
+### Return type
+
+[**FlowRun**](FlowRun.md)
+
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Result of the draft run. |  -  |
+| **0** | The request failed. |  -  |
+
+## runFlowRecoveryDraftWithHttpInfo
+
+> ApiResponse<FlowRun> runFlowRecoveryDraftWithHttpInfo(runFlowRecoveryDraftRequest)
+
+Run an edited Flow Recovery draft without saving it
+
+Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+
+### Example
+
+```java
+// Import classes:
+import software.ste.sdk.generated.ApiClient;
+import software.ste.sdk.generated.ApiException;
+import software.ste.sdk.generated.ApiResponse;
+import software.ste.sdk.generated.Configuration;
+import software.ste.sdk.generated.auth.*;
+import software.ste.sdk.generated.models.*;
+import software.ste.sdk.generated.api.FlowsApi;
+import software.ste.sdk.generated.api.FlowsApi.*;
+
+public class Example {
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+        defaultClient.setBasePath("https://app.ste.software");
+
+        // Configure HTTP bearer authorization: BearerAuth
+        HttpBearerAuth BearerAuth = (HttpBearerAuth) defaultClient.getAuthentication("BearerAuth");
+        BearerAuth.setBearerToken("BEARER TOKEN");
+
+        FlowsApi apiInstance = new FlowsApi(defaultClient);
+        UUID runId = UUID.randomUUID(); // UUID |
+        FlowRecoveryDraftInput flowRecoveryDraftInput = new FlowRecoveryDraftInput(); // FlowRecoveryDraftInput |
+        try {
+            APIrunFlowRecoveryDraftRequest request = APIrunFlowRecoveryDraftRequest.newBuilder()
+                .runId(runId)
+                .flowRecoveryDraftInput(flowRecoveryDraftInput)
+                .build();
+            ApiResponse<FlowRun> response = apiInstance.runFlowRecoveryDraftWithHttpInfo(request);
+            System.out.println("Status code: " + response.getStatusCode());
+            System.out.println("Response headers: " + response.getHeaders());
+            System.out.println("Response body: " + response.getData());
+        } catch (ApiException e) {
+            System.err.println("Exception when calling FlowsApi#runFlowRecoveryDraft");
+            System.err.println("Status code: " + e.getCode());
+            System.err.println("Response headers: " + e.getResponseHeaders());
+            System.err.println("Reason: " + e.getResponseBody());
+            e.printStackTrace();
+        }
+    }
+}
+```
+
+### Parameters
+
+|    Name      |    Type       | Description   |     Notes    |
+|------------- | ------------- | ------------- | -------------|
+| runFlowRecoveryDraftRequest | [**APIrunFlowRecoveryDraftRequest**](FlowsApi.md#APIrunFlowRecoveryDraftRequest)|-|-|
+
+### Return type
+
+ApiResponse<[**FlowRun**](FlowRun.md)>
+
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Result of the draft run. |  -  |
+| **0** | The request failed. |  -  |
+
+
+<a id="APIrunFlowRecoveryDraftRequest"></a>
+## APIrunFlowRecoveryDraftRequest
+### Properties
+
+|     Name      |    Type       | Description   |     Notes    |
+| ------------- | ------------- | ------------- | -------------|
+| **runId** | **UUID** |  | |
+| **flowRecoveryDraftInput** | [**FlowRecoveryDraftInput**](FlowRecoveryDraftInput.md) |  | |
 
 
 

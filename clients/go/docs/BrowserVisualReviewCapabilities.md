@@ -6,13 +6,12 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **UseCurrentAsNewBaseline** | [**BrowserVisualReviewCapability**](BrowserVisualReviewCapability.md) |  |
 **ExcludeAreaAndRecompare** | [**BrowserVisualReviewCapability**](BrowserVisualReviewCapability.md) |  |
-**KeepAsRegression** | [**BrowserVisualReviewCapability**](BrowserVisualReviewCapability.md) |  |
 
 ## Methods
 
 ### NewBrowserVisualReviewCapabilities
 
-`func NewBrowserVisualReviewCapabilities(useCurrentAsNewBaseline BrowserVisualReviewCapability, excludeAreaAndRecompare BrowserVisualReviewCapability, keepAsRegression BrowserVisualReviewCapability, ) *BrowserVisualReviewCapabilities`
+`func NewBrowserVisualReviewCapabilities(useCurrentAsNewBaseline BrowserVisualReviewCapability, excludeAreaAndRecompare BrowserVisualReviewCapability, ) *BrowserVisualReviewCapabilities`
 
 NewBrowserVisualReviewCapabilities instantiates a new BrowserVisualReviewCapabilities object
 This constructor will assign default values to properties that have it defined,
@@ -65,26 +64,6 @@ and a boolean to check if the value has been set.
 `func (o *BrowserVisualReviewCapabilities) SetExcludeAreaAndRecompare(v BrowserVisualReviewCapability)`
 
 SetExcludeAreaAndRecompare sets ExcludeAreaAndRecompare field to given value.
-
-
-### GetKeepAsRegression
-
-`func (o *BrowserVisualReviewCapabilities) GetKeepAsRegression() BrowserVisualReviewCapability`
-
-GetKeepAsRegression returns the KeepAsRegression field if non-nil, zero value otherwise.
-
-### GetKeepAsRegressionOk
-
-`func (o *BrowserVisualReviewCapabilities) GetKeepAsRegressionOk() (*BrowserVisualReviewCapability, bool)`
-
-GetKeepAsRegressionOk returns a tuple with the KeepAsRegression field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetKeepAsRegression
-
-`func (o *BrowserVisualReviewCapabilities) SetKeepAsRegression(v BrowserVisualReviewCapability)`
-
-SetKeepAsRegression sets KeepAsRegression field to given value.
 
 
 

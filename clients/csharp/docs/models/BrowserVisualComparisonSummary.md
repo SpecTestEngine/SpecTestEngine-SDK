@@ -26,5 +26,7 @@ Name | Type | Description | Notes
 **RootComparisonId** | **Guid** |  | [optional]
 **ExcludedRegions** | [**List&lt;BrowserVisualExcludedRegion&gt;**](BrowserVisualExcludedRegion.md) |  | [optional]
 **ChangedExcludedRegionIndexes** | **List&lt;int&gt;** |  | [optional]
+**BaselineElements** | [**List&lt;BrowserVisualBounds&gt;**](BrowserVisualBounds.md) | Element rectangles found on the baseline capture for ELEMENT scope. | [optional]
+**ActualElements** | [**List&lt;BrowserVisualBounds&gt;**](BrowserVisualBounds.md) | Element rectangles found on the current capture for ELEMENT scope. | [optional]
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)

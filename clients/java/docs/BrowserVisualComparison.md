@@ -33,3 +33,5 @@ Immutable visual comparison generation. Baseline promotion creates a new baselin
 |**excludedRegions** | [**List&lt;BrowserVisualExcludedRegion&gt;**](BrowserVisualExcludedRegion.md) |  |  |
 |**changedExcludedRegionIndexes** | **Set&lt;Integer&gt;** |  |  |
 |**reviewCapabilities** | [**BrowserVisualReviewCapabilities**](BrowserVisualReviewCapabilities.md) |  |  |
+|**baselineElements** | [**List&lt;BrowserVisualBounds&gt;**](BrowserVisualBounds.md) | Element rectangles found on the baseline capture for ELEMENT scope. |  [optional] |
+|**actualElements** | [**List&lt;BrowserVisualBounds&gt;**](BrowserVisualBounds.md) | Element rectangles found on the current capture for ELEMENT scope. |  [optional] |

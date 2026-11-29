@@ -7,7 +7,6 @@ Method | HTTP request | Description
 [**cancel_streaming_specification_run**](StreamingSpecificationsApi.md#cancel_streaming_specification_run) | **POST** /test/streaming-spec/run/history/by-run-id/{runId}/cancel | Cancel an active streaming run
 [**create_streaming_specification**](StreamingSpecificationsApi.md#create_streaming_specification) | **POST** /test/streaming-spec/create | Create a streaming specification
 [**delete_streaming_specification**](StreamingSpecificationsApi.md#delete_streaming_specification) | **DELETE** /test/streaming-spec/by-id | Delete a streaming specification
-[**get_streaming_capabilities**](StreamingSpecificationsApi.md#get_streaming_capabilities) | **GET** /engine/streaming/capabilities | Get streaming engine capabilities and enforced limits
 [**get_streaming_preparation**](StreamingSpecificationsApi.md#get_streaming_preparation) | **GET** /test/streaming-spec/preparations/by-ref/{ref} | Read eligible STREAMING Prepare request metadata by stable key
 [**get_streaming_specification**](StreamingSpecificationsApi.md#get_streaming_specification) | **GET** /test/streaming-spec/by-id | Get a streaming specification
 [**get_streaming_specification_run**](StreamingSpecificationsApi.md#get_streaming_specification_run) | **GET** /test/streaming-spec/run/history/by-run-id/{runId} | Get streaming run state and bounded semantic evidence
@@ -257,79 +256,6 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | The deleted streaming specification. Existing run evidence remains detached and readable. |  -  |
-**0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **get_streaming_capabilities**
-> StreamingCapabilities get_streaming_capabilities()
-
-Get streaming engine capabilities and enforced limits
-
-### Example
-
-* Bearer (JWT) Authentication (BearerAuth):
-
-```python
-import spectestengine_sdk
-from spectestengine_sdk.models.streaming_capabilities import StreamingCapabilities
-from spectestengine_sdk.rest import ApiException
-from pprint import pprint
-
-# Defining the host is optional and defaults to https://app.ste.software
-# See configuration.py for a list of all supported configuration parameters.
-configuration = spectestengine_sdk.Configuration(
-    host = "https://app.ste.software"
-)
-
-# The client must configure the authentication and authorization parameters
-# in accordance with the API server security policy.
-# Examples for each auth method are provided below, use the example that
-# satisfies your auth use case.
-
-# Configure Bearer authorization (JWT): BearerAuth
-configuration = spectestengine_sdk.Configuration(
-    access_token = os.environ["BEARER_TOKEN"]
-)
-
-# Enter a context with an instance of the API client
-with spectestengine_sdk.ApiClient(configuration) as api_client:
-    # Create an instance of the API class
-    api_instance = spectestengine_sdk.StreamingSpecificationsApi(api_client)
-
-    try:
-        # Get streaming engine capabilities and enforced limits
-        api_response = api_instance.get_streaming_capabilities()
-        print("The response of StreamingSpecificationsApi->get_streaming_capabilities:\n")
-        pprint(api_response)
-    except Exception as e:
-        print("Exception when calling StreamingSpecificationsApi->get_streaming_capabilities: %s\n" % e)
-```
-
-
-
-### Parameters
-
-This endpoint does not need any parameter.
-
-### Return type
-
-[**StreamingCapabilities**](StreamingCapabilities.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-**200** | Supported transports, codecs, actions, expected* assertion fields, endpoint schemes, and hard limits. |  -  |
 **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)

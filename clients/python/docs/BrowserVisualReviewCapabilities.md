@@ -7,7 +7,6 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **use_current_as_new_baseline** | [**BrowserVisualReviewCapability**](BrowserVisualReviewCapability.md) |  |
 **exclude_area_and_recompare** | [**BrowserVisualReviewCapability**](BrowserVisualReviewCapability.md) |  |
-**keep_as_regression** | [**BrowserVisualReviewCapability**](BrowserVisualReviewCapability.md) |  |
 
 ## Example
 

@@ -7,7 +7,7 @@ info:
   description: |
     The versioned integration contract for creating, running, observing, and exporting
     SpecTestEngine test assets. The API is project-scoped: the bearer token selects the
-    company and active project, and clients must not send internal owner identifiers.
+    company and active project, so requests never carry company or user identifiers.
 
     Execution and assertion results retain the exact strings `----------------PASS-------------------`,
     `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON.
@@ -23,24 +23,22 @@ info:
     credentials, then provide a token only when calling the API. See the SDK authentication guide
     for the complete public procedure.
 
-    This alpha contract covers stable request/response workflows plus the bounded asynchronous
+    This alpha contract covers request/response workflows plus the bounded asynchronous
     lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording,
     MCP tools, and AI conversations are documented separately. Browser visual comparison review is
-    exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain
-    internal implementation details.
+    a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly
+    between versions; only the latest alpha is supported.
   license:
     name: Apache License 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0
   title: SpecTestEngine Public API
-  version: 1.0.0-alpha.10
+  version: 1.0.0-alpha.1
 externalDocs:
   description: SpecTestEngine product documentation
   url: https://ste.software/docs/sdk
 servers:
 - description: Production
   url: https://app.ste.software
-- description: Local Docker gateway
-  url: http://localhost
 security:
 - BearerAuth: []
 tags:
@@ -158,8 +156,9 @@ paths:
       x-idempotent: true
   /browser/visual/comparisons/{comparisonId}/exclude-and-recompare:
     post:
-      description: Saves normalized exclusion masks in a new assertion revision and
-        creates a child comparison generation with the existing Browser comparator.
+      description: "Previews the comparison with a proposed exclusion set, using the\
+        \ retained captures. Nothing is saved; promote the baseline with the same\
+        \ exclusions to keep them."
       operationId: excludeBrowserVisualAreaAndRecompare
       parameters:
       - description: Identifier of an immutable Browser visual comparison generation.
@@ -182,15 +181,14 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/BrowserVisualComparison"
-          description: New comparison generation linked to the source and root comparisons.
+                $ref: "#/components/schemas/BrowserVisualExclusionPreview"
+          description: Preview of the comparison with the proposed exclusions.
         "409":
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
-          description: The expected assertion revision is stale or the action id conflicts
-            with another command.
+          description: The expected assertion revision is stale.
         default:
           content:
             application/json:
@@ -198,45 +196,6 @@ paths:
                 $ref: "#/components/schemas/ProblemDetails"
           description: The request failed.
       summary: Exclude area and recompare
-      tags:
-      - Browser visual reviews
-      x-sdk-stability: preview
-      x-idempotent: true
-  /browser/visual/comparisons/{comparisonId}/keep-as-regression:
-    post:
-      description: Confirms the mismatch as a regression without changing the active
-        baseline or assertion exclusions.
-      operationId: keepBrowserVisualAsRegression
-      parameters:
-      - description: Identifier of an immutable Browser visual comparison generation.
-        explode: false
-        in: path
-        name: comparisonId
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/BrowserVisualKeepRegressionRequest"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BrowserVisualComparison"
-          description: Comparison marked as a confirmed regression.
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-      summary: Keep as regression
       tags:
       - Browser visual reviews
       x-sdk-stability: preview
@@ -2273,28 +2232,6 @@ paths:
       - GraphQL specifications
       x-sdk-stability: preview
       x-idempotent: true
-  /engine/streaming/capabilities:
-    get:
-      operationId: getStreamingCapabilities
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/StreamingCapabilities"
-          description: "Supported transports, codecs, actions, expected* assertion\
-            \ fields, endpoint schemes, and hard limits."
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-      summary: Get streaming engine capabilities and enforced limits
-      tags:
-      - Streaming specifications
-      x-sdk-stability: preview
-      x-idempotent: true
   /test/streaming-spec/validate-draft:
     post:
       operationId: validateStreamingSpecificationDraft
@@ -3622,6 +3559,45 @@ paths:
       - Flows
       x-sdk-stability: preview
       x-idempotent: true
+  /test/flow/run/saved/{runId}/recovery/draft-run:
+    post:
+      description: "Runs the reviewed draft once and returns the run result. The draft\
+        \ Flow and its dependencies are not saved. Counts as a Flow run. Available\
+        \ to signed-in users, not to connected agents."
+      operationId: runFlowRecoveryDraft
+      parameters:
+      - explode: false
+        in: path
+        name: runId
+        required: true
+        schema:
+          format: uuid
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FlowRecoveryDraftInput"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowRun"
+          description: Result of the draft run.
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+          description: The request failed.
+      summary: Run an edited Flow Recovery draft without saving it
+      tags:
+      - Flows
+      x-sdk-stability: preview
+      x-idempotent: false
   /test/flow/run/saved/{runId}/recovery/restore:
     post:
       description: Updates the original Flow and selected original dependencies. Shared
@@ -3748,40 +3724,6 @@ paths:
       - Flows
       x-sdk-stability: preview
       x-idempotent: true
-  /test/flow/run/saved/{runId}/recovery/preview:
-    get:
-      description: Read-only historical authoring preview. Requires current source
-        Flow/project and dependency read access. Legacy or incomplete evidence is
-        explicitly unavailable. Does not execute tests or create artifacts.
-      operationId: previewFlowRecovery
-      parameters:
-      - explode: false
-        in: path
-        name: runId
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FlowRecoveryPreview"
-          description: "Eligibility, historical definition, binding requirements and\
-            \ bounded dependency summaries."
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-      summary: Preview an independent Flow recovery from a saved run
-      tags:
-      - Flows
-      x-sdk-stability: preview
-      x-idempotent: true
   /test/flow/run/saved/{runId}/recovery/dependencies:
     get:
       operationId: listFlowRecoveryDependencies
@@ -3820,8 +3762,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/FlowRecoveryDependencyPage"
-          description: "Summary-shaped page, without nested DSL, binaries or worker\
-            \ authority."
+          description: "Summary-shaped page, without nested DSL or binaries."
         default:
           content:
             application/json:
@@ -3870,87 +3811,6 @@ paths:
                 $ref: "#/components/schemas/ProblemDetails"
           description: The request failed.
       summary: Inspect one retained safe dependency definition
-      tags:
-      - Flows
-      x-sdk-stability: preview
-      x-idempotent: true
-  /test/flow/run/saved/{runId}/recovery:
-    post:
-      description: "Explicitly creates independent owned artifacts. Originals, snapshots\
-        \ and scheduled bindings are unchanged; tests are not executed. Requires current\
-        \ Flow create and owning specification/macro create permissions and entitlements.\
-        \ Keep the same key and identical body after an ambiguous response; GET status\
-        \ never resumes writes. Partial copies remain tracked. Agent-delegated grants\
-        \ are not supported."
-      operationId: createFlowRecovery
-      parameters:
-      - explode: false
-        in: path
-        name: runId
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      - explode: false
-        in: header
-        name: Idempotency-Key
-        required: true
-        schema:
-          format: uuid
-          type: string
-        style: simple
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/FlowRecoveryInput"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FlowRecoveryOperation"
-          description: Confirmed completed operation; retries reuse its result identities.
-        "202":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/FlowRecoveryOperation"
-          description: Accepted or unconfirmed operation. Read its status; resume
-            only this same intent explicitly.
-          headers:
-            Location:
-              explode: false
-              schema:
-                type: string
-              style: simple
-        "409":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-        "422":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-        "429":
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-        default:
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-          description: The request failed.
-      summary: Recover a saved run as a new Flow and new dependency copies
       tags:
       - Flows
       x-sdk-stability: preview
@@ -6483,12 +6343,11 @@ components:
       format: uuid
       type: string
     BrowserVisualScopeType:
-      description: "PAGE compares the page canvas, ELEMENT the selected element canvas,\
-        \ and REGION a page crop selected by normalized bounds."
+      description: PAGE compares the page canvas. ELEMENT compares the selected elements
+        listed in `elements`.
       enum:
       - PAGE
       - ELEMENT
-      - REGION
       type: string
     BrowserVisualCompareMode:
       description: Existing Browser comparator mode. Exclusions mask the comparison
@@ -6515,16 +6374,14 @@ components:
       enum:
       - UNREVIEWED
       - EXPECTED_CHANGE
-      - EXCLUDED_AND_RECOMPARED
-      - CONFIRMED_REGRESSION
-      - NEEDS_INVESTIGATION
       type: string
     BrowserVisualExcludedRegion:
-      description: "Normalized rectangle relative to the active PAGE, ELEMENT, or\
-        \ REGION comparison canvas. Exclusions apply before pixel, SSIM, changed-region\
-        \ and scoped semantic comparison; URL, title, and network checks remain active.\
-        \ Overlaps are valid. Right/bottom overflow is clipped without moving the\
-        \ origin; a rectangle without in-canvas area is rejected."
+      description: "Normalized rectangle relative to the active comparison canvas\
+        \ (the page for PAGE, the selected element canvas for ELEMENT). Exclusions\
+        \ apply before pixel, SSIM, changed-region and scoped semantic comparison;\
+        \ URL, title, and network checks remain active. Overlaps are valid. Right/bottom\
+        \ overflow is clipped without moving the origin; a rectangle without in-canvas\
+        \ area is rejected."
       example:
         reason: reason
         widthRatio: 0.684685269835264
@@ -6565,9 +6422,12 @@ components:
       - yRatio
       type: object
     BrowserVisualBounds:
-      description: "Normalized capture rectangle in page coordinates for REGION scope.\
-        \ Excluded regions are relative to the resulting cropped canvas, not to these\
-        \ page coordinates."
+      description: Normalized rectangle in page coordinates.
+      example:
+        leftRatio: 0.4965218492984954
+        widthRatio: 0.9965781217890561
+        topRatio: 0.5025004791520294
+        heightRatio: 0.9369310271410669
       properties:
         leftRatio:
           format: double
@@ -6590,10 +6450,34 @@ components:
           minimum: 0
           type: number
       type: object
+    BrowserVisualElement:
+      description: "One selected element for ELEMENT scope, with the reference bounds\
+        \ recorded on the baseline capture."
+      properties:
+        selector:
+          maxLength: 1000
+          type: string
+        frameSelector:
+          maxLength: 1000
+          nullable: true
+          type: string
+        bounds:
+          allOf:
+          - $ref: "#/components/schemas/BrowserVisualBounds"
+          description: "Finite, positive rectangle inside the image."
+        name:
+          maxLength: 255
+          nullable: true
+          type: string
+      required:
+      - bounds
+      - selector
+      type: object
     BrowserVisualAssertionInput:
-      description: "Saved visual assertion. The existing Java comparator and thresholds\
-        \ are unchanged. Baseline images are raw captures, never WebRTC video frames.\
-        \ Omitted exclusions mean an empty list."
+      description: "Saved visual assertion. Baseline images are raw page captures.\
+        \ Omitted exclusions mean an empty list. Supply either an inline baseline\
+        \ (`baselineScreenshotBase64`, optional `baselineSemanticJson`) or both `baselineArtifactId`\
+        \ and `baselineRevisionId` of a stored baseline."
       properties:
         enabled:
           type: boolean
@@ -6634,8 +6518,23 @@ components:
           format: byte
           type: string
         baselineSemanticJson:
-          maxLength: 12000
+          maxLength: 131072
           type: string
+        baselineArtifactId:
+          format: uuid
+          nullable: true
+          type: string
+        baselineRevisionId:
+          format: uuid
+          nullable: true
+          type: string
+        elements:
+          description: "Required for ELEMENT scope, 1 to 12 items. Elements in the\
+            \ same frame cannot share a selector or contain one another."
+          items:
+            $ref: "#/components/schemas/BrowserVisualElement"
+          maxItems: 12
+          type: array
       type: object
     BrowserVisualAssertion:
       description: Persisted visual definition. Revisions are server-owned; baseline
@@ -6688,6 +6587,12 @@ components:
           items:
             $ref: "#/components/schemas/BrowserVisualExcludedRegion"
           maxItems: 250
+          type: array
+        elements:
+          items:
+            $ref: "#/components/schemas/BrowserVisualElement"
+          maxItems: 12
+          nullable: true
           type: array
       required:
       - assertionRevision
@@ -6770,6 +6675,22 @@ components:
           items:
             minimum: 0
             type: integer
+          type: array
+        baselineElements:
+          description: Element rectangles found on the baseline capture for ELEMENT
+            scope.
+          items:
+            $ref: "#/components/schemas/BrowserVisualBounds"
+          maxItems: 12
+          nullable: true
+          type: array
+        actualElements:
+          description: Element rectangles found on the current capture for ELEMENT
+            scope.
+          items:
+            $ref: "#/components/schemas/BrowserVisualBounds"
+          maxItems: 12
+          nullable: true
           type: array
       type: object
     BrowserVisualDiffRegion:
@@ -6863,10 +6784,6 @@ components:
           disabledReason: disabledReason
           available: true
           state: AVAILABLE
-        keepAsRegression:
-          disabledReason: disabledReason
-          available: true
-          state: AVAILABLE
         excludeAreaAndRecompare:
           disabledReason: disabledReason
           available: true
@@ -6876,15 +6793,38 @@ components:
           $ref: "#/components/schemas/BrowserVisualReviewCapability"
         excludeAreaAndRecompare:
           $ref: "#/components/schemas/BrowserVisualReviewCapability"
-        keepAsRegression:
-          $ref: "#/components/schemas/BrowserVisualReviewCapability"
       required:
       - excludeAreaAndRecompare
-      - keepAsRegression
       - useCurrentAsNewBaseline
       type: object
     BrowserVisualPromoteBaselineRequest:
       example:
+        excludedRegions:
+        - reason: reason
+          widthRatio: 0.684685269835264
+          xRatio: 0.10246457001441578
+          yRatio: 0.14894159098541704
+          heightRatio: 0.7457744773683765
+        - reason: reason
+          widthRatio: 0.684685269835264
+          xRatio: 0.10246457001441578
+          yRatio: 0.14894159098541704
+          heightRatio: 0.7457744773683765
+        - reason: reason
+          widthRatio: 0.684685269835264
+          xRatio: 0.10246457001441578
+          yRatio: 0.14894159098541704
+          heightRatio: 0.7457744773683765
+        - reason: reason
+          widthRatio: 0.684685269835264
+          xRatio: 0.10246457001441578
+          yRatio: 0.14894159098541704
+          heightRatio: 0.7457744773683765
+        - reason: reason
+          widthRatio: 0.684685269835264
+          xRatio: 0.10246457001441578
+          yRatio: 0.14894159098541704
+          heightRatio: 0.7457744773683765
         expectedAssertionRevision: 1
         actionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
       properties:
@@ -6898,8 +6838,16 @@ components:
           format: int64
           minimum: 1
           type: integer
+        excludedRegions:
+          description: Complete normalized exclusion set saved with the new baseline.
+            Send an empty list to keep no exclusions.
+          items:
+            $ref: "#/components/schemas/BrowserVisualExcludedRegion"
+          maxItems: 250
+          type: array
       required:
       - actionId
+      - excludedRegions
       - expectedAssertionRevision
       type: object
     BrowserVisualExcludeAndRecompareRequest:
@@ -6931,12 +6879,7 @@ components:
           yRatio: 0.14894159098541704
           heightRatio: 0.7457744773683765
         expectedAssertionRevision: 1
-        actionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
       properties:
-        actionId:
-          description: Client-generated idempotency key for this review command.
-          format: uuid
-          type: string
         expectedAssertionRevision:
           description: Current assertion revision. A stale value is rejected with
             HTTP 409.
@@ -6944,36 +6887,73 @@ components:
           minimum: 1
           type: integer
         excludedRegions:
-          description: Complete normalized exclusion set for the next assertion revision.
-            Overlaps are valid; rectangles crossing right or bottom edges are clamped
-            to the comparison canvas.
+          description: Complete normalized exclusion set to preview. Overlaps are
+            valid; rectangles crossing right or bottom edges are clamped to the comparison
+            canvas.
           items:
             $ref: "#/components/schemas/BrowserVisualExcludedRegion"
           maxItems: 250
           type: array
       required:
-      - actionId
       - excludedRegions
       - expectedAssertionRevision
       type: object
-    BrowserVisualKeepRegressionRequest:
+    BrowserVisualExclusionPreview:
+      description: Result of recomparing the retained captures with the proposed exclusions.
+        Nothing is saved; the comparison and its assertion stay unchanged.
       example:
-        expectedAssertionRevision: 1
-        actionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        changedRegions:
+        - leftRatio: 0.9301444243932576
+          widthRatio: 0.20271230230023218
+          x: 0
+          width: 1
+          "y": 0
+          diffPixels: 0
+          topRatio: 0.3616076749251911
+          heightRatio: 0.4145608029883936
+          height: 1
+        - leftRatio: 0.9301444243932576
+          widthRatio: 0.20271230230023218
+          x: 0
+          width: 1
+          "y": 0
+          diffPixels: 0
+          topRatio: 0.3616076749251911
+          heightRatio: 0.4145608029883936
+          height: 1
+        changedExcludedRegionIndexes:
+        - 0
+        - 0
+        comparisonId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        assertionRevision: 0
+        status: '----------------PASS-------------------'
       properties:
-        actionId:
-          description: Client-generated idempotency key for this review command.
+        comparisonId:
           format: uuid
           type: string
-        expectedAssertionRevision:
-          description: Current assertion revision. A stale value is rejected with
-            HTTP 409.
+        assertionRevision:
           format: int64
-          minimum: 1
+          minimum: 0
           type: integer
+        status:
+          $ref: "#/components/schemas/BrowserVisualComparisonStatus"
+        changedRegions:
+          items:
+            $ref: "#/components/schemas/BrowserVisualDiffRegion"
+          type: array
+        changedExcludedRegionIndexes:
+          description: Indexes into the submitted `excludedRegions` whose area still
+            contains a change.
+          items:
+            minimum: 0
+            type: integer
+          type: array
       required:
-      - actionId
-      - expectedAssertionRevision
+      - assertionRevision
+      - changedExcludedRegionIndexes
+      - changedRegions
+      - comparisonId
+      - status
       type: object
     BrowserVisualComparison:
       description: Immutable visual comparison generation. Baseline promotion creates
@@ -7022,10 +7002,6 @@ components:
             disabledReason: disabledReason
             available: true
             state: AVAILABLE
-          keepAsRegression:
-            disabledReason: disabledReason
-            available: true
-            state: AVAILABLE
           excludeAreaAndRecompare:
             disabledReason: disabledReason
             available: true
@@ -7059,9 +7035,51 @@ components:
         - 0
         - 0
         - 0
+        actualElements:
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
         comparisonId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         baselineArtifactId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         generationNumber: 1
+        baselineElements:
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
+        - leftRatio: 0.4965218492984954
+          widthRatio: 0.9965781217890561
+          topRatio: 0.5025004791520294
+          heightRatio: 0.9369310271410669
         diffPixels: 0
         message: message
         stopPolicy: STOP_RUN
@@ -7158,6 +7176,22 @@ components:
           uniqueItems: true
         reviewCapabilities:
           $ref: "#/components/schemas/BrowserVisualReviewCapabilities"
+        baselineElements:
+          description: Element rectangles found on the baseline capture for ELEMENT
+            scope.
+          items:
+            $ref: "#/components/schemas/BrowserVisualBounds"
+          maxItems: 12
+          nullable: true
+          type: array
+        actualElements:
+          description: Element rectangles found on the current capture for ELEMENT
+            scope.
+          items:
+            $ref: "#/components/schemas/BrowserVisualBounds"
+          maxItems: 12
+          nullable: true
+          type: array
       required:
       - assertionRevision
       - changedExcludedRegionIndexes
@@ -7981,124 +8015,6 @@ components:
       - transport
       - valid
       type: object
-    StreamingCapabilities:
-      example:
-        transports:
-        - WEBSOCKET
-        - WEBSOCKET
-        formats:
-        - JSON
-        - JSON
-        engine: STREAMING
-        codecs:
-        - codecs
-        - codecs
-        eventAssertionFields:
-        - eventAssertionFields
-        - eventAssertionFields
-        storage: storage
-        schemes:
-          key:
-          - schemes
-          - schemes
-        actions:
-        - actions
-        - actions
-        limits:
-          maxEvents: 1
-          maxEventBytes: 1
-          maxIdleTimeout: PT1M
-          maxConcurrentRunsPerCompany: 1
-          maxBytes: 1
-          maxDuration: PT5M
-      properties:
-        engine:
-          enum:
-          - STREAMING
-          type: string
-        storage:
-          type: string
-        formats:
-          items:
-            enum:
-            - JSON
-            - YAML
-            type: string
-          type: array
-        transports:
-          items:
-            $ref: "#/components/schemas/StreamingTransport"
-          type: array
-        schemes:
-          additionalProperties:
-            items:
-              type: string
-            type: array
-          type: object
-        codecs:
-          items:
-            type: string
-          type: array
-        actions:
-          items:
-            type: string
-          type: array
-        eventAssertionFields:
-          items:
-            type: string
-          type: array
-        limits:
-          $ref: "#/components/schemas/StreamingLimits"
-      required:
-      - actions
-      - codecs
-      - engine
-      - eventAssertionFields
-      - formats
-      - limits
-      - schemes
-      - storage
-      - transports
-      type: object
-    StreamingLimits:
-      example:
-        maxEvents: 1
-        maxEventBytes: 1
-        maxIdleTimeout: PT1M
-        maxConcurrentRunsPerCompany: 1
-        maxBytes: 1
-        maxDuration: PT5M
-      properties:
-        maxDuration:
-          example: PT5M
-          format: duration
-          type: string
-        maxIdleTimeout:
-          example: PT1M
-          format: duration
-          type: string
-        maxEvents:
-          minimum: 1
-          type: integer
-        maxBytes:
-          format: int64
-          minimum: 1
-          type: integer
-        maxEventBytes:
-          format: int64
-          minimum: 1
-          type: integer
-        maxConcurrentRunsPerCompany:
-          minimum: 1
-          type: integer
-      required:
-      - maxBytes
-      - maxConcurrentRunsPerCompany
-      - maxDuration
-      - maxEventBytes
-      - maxEvents
-      - maxIdleTimeout
-      type: object
     StreamingSpecificationSummary:
       example:
         specType: STREAMING
@@ -8543,7 +8459,7 @@ components:
         error: error
         message: message
         timestamp: 2000-01-23T04:56:07.000+00:00
-        status: 4
+        status: 6
       properties:
         timestamp:
           format: date-time
@@ -9522,11 +9438,18 @@ components:
         uiMacroId: ""
         specName: specName
         storeValues:
-          key: storeValues
+          key: null
         overrideValues:
           key: ""
         uiMacro: ""
         orderIndex: 0
+        overrideCases:
+          key:
+          - overrideCases
+          - overrideCases
+          - overrideCases
+          - overrideCases
+          - overrideCases
         browserAction: ""
       properties:
         stepType:
@@ -9563,17 +9486,43 @@ components:
           nullable: true
         storeValues:
           additionalProperties:
-            type: string
+            $ref: "#/components/schemas/FlowStoreValue"
+          description: |
+            Values this step stores for later steps. A plain step maps a variable to a path (`"orderId": "$.id"`).
+            A step whose specification has cases names the case explicitly: `"orderId.express": {"path": "$.id", "case": "express delivery"}`.
+            There is no implicit last case. A key the response does not have makes the variable missing: a later step
+            that uses it is not sent and is an Execution error with the reason, and the Flow continues.
           maxProperties: 500
           type: object
         overrideValues:
           additionalProperties: true
+          description: "An exact `${name}` keeps the stored value's JSON type; inside\
+            \ text, values are inserted as text."
+          maxProperties: 500
+          type: object
+        overrideCases:
+          additionalProperties:
+            items:
+              maxLength: 255
+              type: string
+            maxItems: 100
+            type: array
+          description: |
+            For a step whose specification has cases: the case labels that receive each override. An override without
+            an entry reaches every case. Fields cases cannot change (url, method, query, path; Streaming transport and
+            endpoint) always reach every case.
           maxProperties: 500
           type: object
       required:
       - orderIndex
       - stepType
       type: object
+    FlowStoreValue:
+      description: "Either a path string such as `$.id`, `request.body.email` or `xpath://*[local-name()='id']`,\
+        \ or, for a step whose specification has cases, an object `{\"path\": \"$.id\"\
+        , \"case\": \"<case label>\"}` naming the case the value is read from. Any\
+        \ other shape is rejected. The value is left untyped so every generated client\
+        \ can carry both forms."
     BrowserActionType:
       enum:
       - NAVIGATE
@@ -10299,8 +10248,8 @@ components:
       type: object
     FlowInput:
       example:
-        globalVariableFallbacks:
-          key: globalVariableFallbacks
+        variables:
+          key: null
         name: name
         description: description
         browserSession:
@@ -10315,11 +10264,18 @@ components:
           uiMacroId: ""
           specName: specName
           storeValues:
-            key: storeValues
+            key: null
           overrideValues:
             key: ""
           uiMacro: ""
           orderIndex: 0
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
           browserAction: ""
         - specId: ""
           specType: ""
@@ -10327,11 +10283,18 @@ components:
           uiMacroId: ""
           specName: specName
           storeValues:
-            key: storeValues
+            key: null
           overrideValues:
             key: ""
           uiMacro: ""
           orderIndex: 0
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
           browserAction: ""
         - specId: ""
           specType: ""
@@ -10339,11 +10302,18 @@ components:
           uiMacroId: ""
           specName: specName
           storeValues:
-            key: storeValues
+            key: null
           overrideValues:
             key: ""
           uiMacro: ""
           orderIndex: 0
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
           browserAction: ""
         - specId: ""
           specType: ""
@@ -10351,11 +10321,18 @@ components:
           uiMacroId: ""
           specName: specName
           storeValues:
-            key: storeValues
+            key: null
           overrideValues:
             key: ""
           uiMacro: ""
           orderIndex: 0
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
           browserAction: ""
         - specId: ""
           specType: ""
@@ -10363,11 +10340,18 @@ components:
           uiMacroId: ""
           specName: specName
           storeValues:
-            key: storeValues
+            key: null
           overrideValues:
             key: ""
           uiMacro: ""
           orderIndex: 0
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
+            - overrideCases
           browserAction: ""
       properties:
         name:
@@ -10384,10 +10368,14 @@ components:
           maxItems: 1000
           minItems: 1
           type: array
-        globalVariableFallbacks:
+        variables:
           additionalProperties:
-            maxLength: 10000
-            type: string
+            $ref: "#/components/schemas/JsonValue"
+          description: |
+            Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+            `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+            inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+            serialized characters per value. A run never writes values back.
           maxProperties: 500
           type: object
         browserSession:
@@ -10401,8 +10389,8 @@ components:
         step; create/update use FlowInput with nested browserAction instead.
       example:
         createdAt: 2000-01-23T04:56:07.000+00:00
-        globalVariableFallbacks:
-          key: globalVariableFallbacks
+        variables:
+          key: null
         browserViewportWidth: 0
         name: name
         browserViewportPreset: MOBILE
@@ -10417,6 +10405,10 @@ components:
           stepId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
           pattern: pattern
           expectedPageTitle: expectedPageTitle
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
           targetMatch:
             role: button
             name: name
@@ -10442,7 +10434,7 @@ components:
           textSource: ELEMENT_TEXT
           visualAssertion: ""
           storeValues:
-            key: storeValues
+            key: null
           orderIndex: 0
           expectedPageUrl: expectedPageUrl
           expectedNetworkPolicy: IGNORE
@@ -10793,6 +10785,10 @@ components:
           stepId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
           pattern: pattern
           expectedPageTitle: expectedPageTitle
+          overrideCases:
+            key:
+            - overrideCases
+            - overrideCases
           targetMatch:
             role: button
             name: name
@@ -10818,7 +10814,7 @@ components:
           textSource: ELEMENT_TEXT
           visualAssertion: ""
           storeValues:
-            key: storeValues
+            key: null
           orderIndex: 0
           expectedPageUrl: expectedPageUrl
           expectedNetworkPolicy: IGNORE
@@ -11174,9 +11170,15 @@ components:
         description:
           nullable: true
           type: string
-        globalVariableFallbacks:
+        variables:
           additionalProperties:
-            type: string
+            $ref: "#/components/schemas/JsonValue"
+          description: |
+            Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+            `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+            inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+            serialized characters per value. A run never writes values back.
+          maxProperties: 500
           type: object
         browserStartUrl:
           nullable: true
@@ -11216,6 +11218,10 @@ components:
         stepId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
         pattern: pattern
         expectedPageTitle: expectedPageTitle
+        overrideCases:
+          key:
+          - overrideCases
+          - overrideCases
         targetMatch:
           role: button
           name: name
@@ -11241,7 +11247,7 @@ components:
         textSource: ELEMENT_TEXT
         visualAssertion: ""
         storeValues:
-          key: storeValues
+          key: null
         orderIndex: 0
         expectedPageUrl: expectedPageUrl
         expectedNetworkPolicy: IGNORE
@@ -11698,10 +11704,16 @@ components:
           type: array
         storeValues:
           additionalProperties:
-            type: string
+            $ref: "#/components/schemas/FlowStoreValue"
           type: object
         overrideValues:
           additionalProperties: true
+          type: object
+        overrideCases:
+          additionalProperties:
+            items:
+              type: string
+            type: array
           type: object
       required:
       - orderIndex
@@ -11975,38 +11987,6 @@ components:
       - key
       - source
       type: object
-    FlowRecoveryInput:
-      example:
-        manifestHash: manifestHash
-        bindings:
-          key: ""
-        name: name
-        description: description
-      properties:
-        manifestHash:
-          pattern: "^[a-f0-9]{64}$"
-          type: string
-        name:
-          maxLength: 255
-          minLength: 1
-          type: string
-        description:
-          maxLength: 1000
-          nullable: true
-          type: string
-        bindings:
-          additionalProperties: true
-          description: "Exactly the binding keys requested by preview. Values must\
-            \ be scalar strings, numbers or booleans with their declared type, or\
-            \ variable placeholders; nested objects and null are rejected. Total encoded\
-            \ bindings at most 4 MiB. Values are not retained in the operation journal."
-          maxProperties: 1000
-          type: object
-      required:
-      - bindings
-      - manifestHash
-      - name
-      type: object
     FlowRecoveryBinding:
       example:
         path: path
@@ -12071,7 +12051,7 @@ components:
           key: key
       properties:
         definitionJson:
-          description: Safe authoring JSON only; no runtime values or worker grants.
+          description: Safe authoring JSON only; no runtime values.
           nullable: true
           type: string
         bindings:
@@ -12284,9 +12264,15 @@ components:
         description:
           nullable: true
           type: string
-        globalVariableFallbacks:
+        variables:
           additionalProperties:
-            type: string
+            $ref: "#/components/schemas/JsonValue"
+          description: |
+            Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+            `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+            inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+            serialized characters per value. A run never writes values back.
+          maxProperties: 500
           type: object
         browserStartUrl:
           nullable: true
@@ -12916,6 +12902,16 @@ components:
       description: A JSON value whose shape depends on the captured test subject and
         step type.
       nullable: true
+    VariableValues:
+      additionalProperties:
+        $ref: "#/components/schemas/JsonValue"
+      description: |
+        Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+        `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+        inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+        serialized characters per value. A run never writes values back.
+      maxProperties: 500
+      type: object
     RunBatchInput:
       example:
         flowRunIds:
@@ -14084,9 +14080,7 @@ components:
     RequestWorkspaceInput:
       example:
         variables:
-          key: variables
-        globalVariableFallbacks:
-          key: globalVariableFallbacks
+          key: null
         name: name
         description: description
       properties:
@@ -14100,14 +14094,12 @@ components:
           type: string
         variables:
           additionalProperties:
-            maxLength: 10000
-            type: string
-          maxProperties: 500
-          type: object
-        globalVariableFallbacks:
-          additionalProperties:
-            maxLength: 10000
-            type: string
+            $ref: "#/components/schemas/JsonValue"
+          description: |
+            Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+            `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+            inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+            serialized characters per value. A run never writes values back.
           maxProperties: 500
           type: object
       required:
@@ -14138,7 +14130,7 @@ components:
       example:
         createdAt: 2000-01-23T04:56:07.000+00:00
         variables:
-          key: variables
+          key: null
         nodes:
         - request:
             specType: REST
@@ -14165,7 +14157,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14173,7 +14164,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14181,7 +14171,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14189,7 +14178,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14197,7 +14185,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14233,7 +14220,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14241,7 +14227,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14249,7 +14234,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14257,7 +14241,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14265,7 +14248,6 @@ components:
               fieldName: fieldName
               sha256: sha256
               assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-              objectKey: objectKey
               contentId: contentId
               contentType: contentType
               sizeBytes: 6034911
@@ -14276,8 +14258,6 @@ components:
           id: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
           type: FOLDER
           updatedAt: 2000-01-23T04:56:07.000+00:00
-        globalVariableFallbacks:
-          key: globalVariableFallbacks
         name: name
         description: description
         id: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
@@ -14301,7 +14281,7 @@ components:
         items:
         - createdAt: 2000-01-23T04:56:07.000+00:00
           variables:
-            key: variables
+            key: null
           nodes:
           - request:
               specType: REST
@@ -14328,7 +14308,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14336,7 +14315,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14344,7 +14322,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14352,7 +14329,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14360,7 +14336,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14396,7 +14371,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14404,7 +14378,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14412,7 +14385,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14420,7 +14392,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14428,7 +14399,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14439,15 +14409,13 @@ components:
             id: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
             type: FOLDER
             updatedAt: 2000-01-23T04:56:07.000+00:00
-          globalVariableFallbacks:
-            key: globalVariableFallbacks
           name: name
           description: description
           id: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
           updatedAt: 2000-01-23T04:56:07.000+00:00
         - createdAt: 2000-01-23T04:56:07.000+00:00
           variables:
-            key: variables
+            key: null
           nodes:
           - request:
               specType: REST
@@ -14474,7 +14442,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14482,7 +14449,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14490,7 +14456,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14498,7 +14463,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14506,7 +14470,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14542,7 +14505,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14550,7 +14512,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14558,7 +14519,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14566,7 +14526,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14574,7 +14533,6 @@ components:
                 fieldName: fieldName
                 sha256: sha256
                 assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-                objectKey: objectKey
                 contentId: contentId
                 contentType: contentType
                 sizeBytes: 6034911
@@ -14585,8 +14543,6 @@ components:
             id: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
             type: FOLDER
             updatedAt: 2000-01-23T04:56:07.000+00:00
-          globalVariableFallbacks:
-            key: globalVariableFallbacks
           name: name
           description: description
           id: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
@@ -14620,7 +14576,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14628,7 +14583,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14636,7 +14590,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14644,7 +14597,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14652,7 +14604,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14726,7 +14677,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14734,7 +14684,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14742,7 +14691,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14750,7 +14698,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14758,7 +14705,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14797,7 +14743,6 @@ components:
           fieldName: fieldName
           sha256: sha256
           assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-          objectKey: objectKey
           contentId: contentId
           contentType: contentType
           sizeBytes: 6034911
@@ -14805,7 +14750,6 @@ components:
           fieldName: fieldName
           sha256: sha256
           assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-          objectKey: objectKey
           contentId: contentId
           contentType: contentType
           sizeBytes: 6034911
@@ -14813,7 +14757,6 @@ components:
           fieldName: fieldName
           sha256: sha256
           assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-          objectKey: objectKey
           contentId: contentId
           contentType: contentType
           sizeBytes: 6034911
@@ -14821,7 +14764,6 @@ components:
           fieldName: fieldName
           sha256: sha256
           assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-          objectKey: objectKey
           contentId: contentId
           contentType: contentType
           sizeBytes: 6034911
@@ -14829,7 +14771,6 @@ components:
           fieldName: fieldName
           sha256: sha256
           assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-          objectKey: objectKey
           contentId: contentId
           contentType: contentType
           sizeBytes: 6034911
@@ -14897,12 +14838,15 @@ components:
       - specType
       type: object
     DocumentAssetReference:
+      additionalProperties: false
+      description: A stored request file. Reuse the reference returned by the upload
+        unchanged; the server finds the file from its asset id and rejects any field
+        not listed here.
       example:
         fileName: fileName
         fieldName: fieldName
         sha256: sha256
         assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-        objectKey: objectKey
         contentId: contentId
         contentType: contentType
         sizeBytes: 6034911
@@ -14926,9 +14870,6 @@ components:
         sha256:
           pattern: "^[a-f0-9]{64}$"
           type: string
-        objectKey:
-          maxLength: 1024
-          type: string
         fieldName:
           maxLength: 255
           type: string
@@ -14941,7 +14882,6 @@ components:
       - contentType
       - fieldName
       - fileName
-      - objectKey
       - sha256
       - sizeBytes
       type: object
@@ -14949,8 +14889,6 @@ components:
       example:
         globalVariables:
           key: globalVariables
-        globalVariableFallbacks:
-          key: globalVariableFallbacks
         overrideValues:
           key: ""
         draftRequest:
@@ -14978,7 +14916,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14986,7 +14923,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -14994,7 +14930,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -15002,7 +14937,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -15010,7 +14944,6 @@ components:
             fieldName: fieldName
             sha256: sha256
             assetId: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
-            objectKey: objectKey
             contentId: contentId
             contentType: contentType
             sizeBytes: 6034911
@@ -15021,10 +14954,8 @@ components:
         globalVariables:
           additionalProperties:
             type: string
-          type: object
-        globalVariableFallbacks:
-          additionalProperties:
-            type: string
+          description: Run-time text values for existing company global variables;
+            the workflow's Global variables win over them.
           type: object
         draftRequest:
           $ref: "#/components/schemas/SavedRequestInput"
@@ -15856,8 +15787,8 @@ components:
         - key: ""
         - key: ""
         generatedFlowScenarios:
-        - globalVariableFallbacks:
-            key: globalVariableFallbacks
+        - variables:
+            key: null
           name: name
           description: description
           browserSession:
@@ -15872,11 +15803,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15884,11 +15822,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15896,11 +15841,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15908,11 +15860,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15920,14 +15879,21 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
-        - globalVariableFallbacks:
-            key: globalVariableFallbacks
+        - variables:
+            key: null
           name: name
           description: description
           browserSession:
@@ -15942,11 +15908,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15954,11 +15927,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15966,11 +15946,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15978,11 +15965,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
           - specId: ""
             specType: ""
@@ -15990,11 +15984,18 @@ components:
             uiMacroId: ""
             specName: specName
             storeValues:
-              key: storeValues
+              key: null
             overrideValues:
               key: ""
             uiMacro: ""
             orderIndex: 0
+            overrideCases:
+              key:
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
+              - overrideCases
             browserAction: ""
         generatedFlowScenariosCount: 6
         generatedSpecsCount: 0

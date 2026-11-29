@@ -7,7 +7,6 @@ All URIs are relative to *https://app.ste.software*
 | [**captureFlowStepAttachmentVisualDiff**](FlowsApi.md#captureflowstepattachmentvisualdiff) | **POST** /test/flow/run/by-id/{flowId}/visual-diff-captures | Create a visual diff from a failed flow-step attachment assertion |
 | [**copyFlowRecoveryDraft**](FlowsApi.md#copyflowrecoverydraft) | **POST** /test/flow/run/saved/{runId}/recovery/copy | Recover an edited draft as an independent new Flow |
 | [**createFlow**](FlowsApi.md#createflow) | **POST** /test/flow/create | Create a test flow |
-| [**createFlowRecovery**](FlowsApi.md#createflowrecovery) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies |
 | [**deleteFlow**](FlowsApi.md#deleteflow) | **DELETE** /test/flow/by-id | Delete a test flow |
 | [**getFlow**](FlowsApi.md#getflow) | **GET** /test/flow/by-id/{flowId} | Get a test flow |
 | [**getFlowRecoveryCurrentDependency**](FlowsApi.md#getflowrecoverycurrentdependency) | **GET** /test/flow/run/saved/{runId}/recovery/current-dependency | Read one current safe Recovery dependency |
@@ -17,11 +16,11 @@ All URIs are relative to *https://app.ste.software*
 | [**listFlowRecoveryDependencies**](FlowsApi.md#listflowrecoverydependencies) | **GET** /test/flow/run/saved/{runId}/recovery/dependencies | List historical dependency versions for Flow recovery |
 | [**listFlowRuns**](FlowsApi.md#listflowruns) | **GET** /test/flow/run/by-flow-id/{flowId}/page | List saved runs for a flow |
 | [**listFlows**](FlowsApi.md#listflows) | **GET** /test/flow/page | List test flows |
-| [**previewFlowRecovery**](FlowsApi.md#previewflowrecovery) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run |
 | [**restoreFlowRecoveryDraft**](FlowsApi.md#restoreflowrecoverydraft) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow |
 | [**reviewFlowRecovery**](FlowsApi.md#reviewflowrecovery) | **GET** /test/flow/run/saved/{runId}/recovery/review | Review Flow Recovery for restore or independent copy |
 | [**runFlow**](FlowsApi.md#runflow) | **POST** /test/flow/run/by-id/{flowId} | Run a saved flow |
 | [**runFlowBatch**](FlowsApi.md#runflowbatchoperation) | **POST** /test/flow/run/batch | Run multiple saved flows |
+| [**runFlowRecoveryDraft**](FlowsApi.md#runflowrecoverydraft) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it |
 | [**updateFlow**](FlowsApi.md#updateflow) | **PUT** /test/flow/by-id | Replace a test flow |
 
 
@@ -251,88 +250,6 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | The stored flow. |  -  |
-| **0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-
-## createFlowRecovery
-
-> FlowRecoveryOperation createFlowRecovery(runId, idempotencyKey, flowRecoveryInput)
-
-Recover a saved run as a new Flow and new dependency copies
-
-Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-
-### Example
-
-```ts
-import {
-  Configuration,
-  FlowsApi,
-} from '@spectestengine/sdk';
-import type { CreateFlowRecoveryRequest } from '@spectestengine/sdk';
-
-async function example() {
-  console.log("🚀 Testing @spectestengine/sdk SDK...");
-  const config = new Configuration({
-    // Configure HTTP bearer authorization: BearerAuth
-    accessToken: "YOUR BEARER TOKEN",
-  });
-  const api = new FlowsApi(config);
-
-  const body = {
-    // string
-    runId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
-    // string
-    idempotencyKey: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
-    // FlowRecoveryInput
-    flowRecoveryInput: ...,
-  } satisfies CreateFlowRecoveryRequest;
-
-  try {
-    const data = await api.createFlowRecovery(body);
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Run the test
-example().catch(console.error);
-```
-
-### Parameters
-
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **runId** | `string` |  | [Defaults to `undefined`] |
-| **idempotencyKey** | `string` |  | [Defaults to `undefined`] |
-| **flowRecoveryInput** | [FlowRecoveryInput](FlowRecoveryInput.md) |  | |
-
-### Return type
-
-[**FlowRecoveryOperation**](FlowRecoveryOperation.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: `application/json`
-- **Accept**: `application/json`
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Confirmed completed operation; retries reuse its result identities. |  -  |
-| **202** | Accepted or unconfirmed operation. Read its status; resume only this same intent explicitly. |  * Location -  <br>  |
-| **409** | The request failed. |  -  |
-| **422** | The request failed. |  -  |
-| **429** | The request failed. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -840,7 +757,7 @@ example().catch(console.error);
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
-| **200** | Summary-shaped page, without nested DSL, binaries or worker authority. |  -  |
+| **200** | Summary-shaped page, without nested DSL or binaries. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -993,78 +910,6 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | A page of flow summaries. |  -  |
-| **0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
-
-
-## previewFlowRecovery
-
-> FlowRecoveryPreview previewFlowRecovery(runId)
-
-Preview an independent Flow recovery from a saved run
-
-Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-
-### Example
-
-```ts
-import {
-  Configuration,
-  FlowsApi,
-} from '@spectestengine/sdk';
-import type { PreviewFlowRecoveryRequest } from '@spectestengine/sdk';
-
-async function example() {
-  console.log("🚀 Testing @spectestengine/sdk SDK...");
-  const config = new Configuration({
-    // Configure HTTP bearer authorization: BearerAuth
-    accessToken: "YOUR BEARER TOKEN",
-  });
-  const api = new FlowsApi(config);
-
-  const body = {
-    // string
-    runId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
-  } satisfies PreviewFlowRecoveryRequest;
-
-  try {
-    const data = await api.previewFlowRecovery(body);
-    console.log(data);
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-// Run the test
-example().catch(console.error);
-```
-
-### Parameters
-
-
-| Name | Type | Description  | Notes |
-|------------- | ------------- | ------------- | -------------|
-| **runId** | `string` |  | [Defaults to `undefined`] |
-
-### Return type
-
-[**FlowRecoveryPreview**](FlowRecoveryPreview.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Eligibility, historical definition, binding requirements and bounded dependency summaries. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
@@ -1359,6 +1204,81 @@ example().catch(console.error);
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Complete evidence for every requested flow. |  -  |
+| **0** | The request failed. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## runFlowRecoveryDraft
+
+> FlowRun runFlowRecoveryDraft(runId, flowRecoveryDraftInput)
+
+Run an edited Flow Recovery draft without saving it
+
+Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  FlowsApi,
+} from '@spectestengine/sdk';
+import type { RunFlowRecoveryDraftRequest } from '@spectestengine/sdk';
+
+async function example() {
+  console.log("🚀 Testing @spectestengine/sdk SDK...");
+  const config = new Configuration({
+    // Configure HTTP bearer authorization: BearerAuth
+    accessToken: "YOUR BEARER TOKEN",
+  });
+  const api = new FlowsApi(config);
+
+  const body = {
+    // string
+    runId: 38400000-8cf0-11bd-b23e-10b96e4ef00d,
+    // FlowRecoveryDraftInput
+    flowRecoveryDraftInput: ...,
+  } satisfies RunFlowRecoveryDraftRequest;
+
+  try {
+    const data = await api.runFlowRecoveryDraft(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **runId** | `string` |  | [Defaults to `undefined`] |
+| **flowRecoveryDraftInput** | [FlowRecoveryDraftInput](FlowRecoveryDraftInput.md) |  | |
+
+### Return type
+
+[**FlowRun**](FlowRun.md)
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Result of the draft run. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
