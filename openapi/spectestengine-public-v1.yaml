@@ -124,7 +124,7 @@ paths:
     post:
       tags: [Browser visual reviews]
       summary: Exclude area and recompare
-      description: Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+      description: Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
       operationId: excludeBrowserVisualAreaAndRecompare
       x-sdk-stability: preview
       x-idempotent: true
@@ -138,13 +138,13 @@ paths:
               $ref: '#/components/schemas/BrowserVisualExcludeAndRecompareRequest'
       responses:
         '200':
-          description: New comparison generation linked to the source and root comparisons.
+          description: Preview of the comparison with the proposed exclusions.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BrowserVisualComparison'
+                $ref: '#/components/schemas/BrowserVisualExclusionPreview'
         '409':
-          description: The expected assertion revision is stale or the action id conflicts with another command.
+          description: The expected assertion revision is stale.
           content:
             application/json:
               schema:
@@ -1945,6 +1945,31 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryCurrentDependency' }
         default: { $ref: '#/components/responses/ErrorResponse' }
+  /test/flow/run/saved/{runId}/recovery/draft-run:
+    post:
+      tags: [Flows]
+      summary: Run an edited Flow Recovery draft without saving it
+      description: Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+      operationId: runFlowRecoveryDraft
+      x-sdk-stability: preview
+      x-idempotent: false
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FlowRecoveryDraftInput' }
+      responses:
+        '200':
+          description: Result of the draft run.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlowRun' }
+        default: { $ref: '#/components/responses/ErrorResponse' }
   /test/flow/run/saved/{runId}/recovery/restore:
     post:
       tags: [Flows]
@@ -2019,26 +2044,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryOperation' }
         default: { $ref: '#/components/responses/ErrorResponse' }
-  /test/flow/run/saved/{runId}/recovery/preview:
-    get:
-      tags: [Flows]
-      summary: Preview an independent Flow recovery from a saved run
-      description: Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-      operationId: previewFlowRecovery
-      x-sdk-stability: preview
-      x-idempotent: true
-      parameters:
-        - name: runId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Eligibility, historical definition, binding requirements and bounded dependency summaries.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FlowRecoveryPreview' }
-        default: { $ref: '#/components/responses/ErrorResponse' }
   /test/flow/run/saved/{runId}/recovery/dependencies:
     get:
       tags: [Flows]
@@ -2084,49 +2089,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryDependencyDetail' }
-        default: { $ref: '#/components/responses/ErrorResponse' }
-  /test/flow/run/saved/{runId}/recovery:
-    post:
-      tags: [Flows]
-      summary: Recover a saved run as a new Flow and new dependency copies
-      description: Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-      operationId: createFlowRecovery
-      x-sdk-stability: preview
-      x-idempotent: true
-      parameters:
-        - name: runId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/FlowRecoveryInput' }
-      responses:
-        '200':
-          description: Confirmed completed operation; retries reuse its result identities.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FlowRecoveryOperation' }
-        '202':
-          description: Accepted or unconfirmed operation. Read its status; resume only this same intent explicitly.
-          headers:
-            Location:
-              schema: { type: string }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FlowRecoveryOperation' }
-        '409':
-          $ref: '#/components/responses/ErrorResponse'
-        '422':
-          $ref: '#/components/responses/ErrorResponse'
-        '429':
-          $ref: '#/components/responses/ErrorResponse'
         default: { $ref: '#/components/responses/ErrorResponse' }
   /test/flow/run/recovery-operations/{operationId}:
     get:
@@ -3724,8 +3686,8 @@ components:
       example: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
     BrowserVisualScopeType:
       type: string
-      enum: [PAGE, ELEMENT, REGION]
-      description: PAGE compares the page canvas, ELEMENT the selected element canvas, and REGION a page crop selected by normalized bounds.
+      enum: [PAGE, ELEMENT]
+      description: PAGE compares the page canvas. ELEMENT compares the selected elements listed in `elements`.
     BrowserVisualCompareMode:
       type: string
       enum: [STRICT, LAYOUT, TEXT_AND_LAYOUT, TEXT_ONLY]
@@ -3738,10 +3700,10 @@ components:
       enum: ["----------------PASS-------------------", "----------------FAIL-------------------", BASELINE_MISSING, REVIEW_REQUIRED]
     BrowserVisualDecisionStatus:
       type: string
-      enum: [UNREVIEWED, EXPECTED_CHANGE, EXCLUDED_AND_RECOMPARED, CONFIRMED_REGRESSION, NEEDS_INVESTIGATION]
+      enum: [UNREVIEWED, EXPECTED_CHANGE]
     BrowserVisualExcludedRegion:
       type: object
-      description: Normalized rectangle relative to the active PAGE, ELEMENT, or REGION comparison canvas. Exclusions apply before pixel, SSIM, changed-region and scoped semantic comparison; URL, title, and network checks remain active. Overlaps are valid. Right/bottom overflow is clipped without moving the origin; a rectangle without in-canvas area is rejected.
+      description: Normalized rectangle relative to the active comparison canvas (the page for PAGE, the selected element canvas for ELEMENT). Exclusions apply before pixel, SSIM, changed-region and scoped semantic comparison; URL, title, and network checks remain active. Overlaps are valid. Right/bottom overflow is clipped without moving the origin; a rectangle without in-canvas area is rejected.
       required: [xRatio, yRatio, widthRatio, heightRatio]
       properties:
         xRatio: { type: number, format: double, minimum: 0, maximum: 1 }
@@ -3751,15 +3713,26 @@ components:
         reason: { type: string, nullable: true, maxLength: 300 }
     BrowserVisualBounds:
       type: object
-      description: Normalized capture rectangle in page coordinates for REGION scope. Excluded regions are relative to the resulting cropped canvas, not to these page coordinates.
+      description: Normalized rectangle in page coordinates.
       properties:
         leftRatio: { type: number, format: double, minimum: 0, maximum: 1 }
         topRatio: { type: number, format: double, minimum: 0, maximum: 1 }
         widthRatio: { type: number, format: double, minimum: 0, maximum: 1 }
         heightRatio: { type: number, format: double, minimum: 0, maximum: 1 }
+    BrowserVisualElement:
+      type: object
+      description: One selected element for ELEMENT scope, with the reference bounds recorded on the baseline capture.
+      required: [selector, bounds]
+      properties:
+        selector: { type: string, maxLength: 1000 }
+        frameSelector: { type: string, maxLength: 1000, nullable: true }
+        bounds:
+          allOf: [{ $ref: '#/components/schemas/BrowserVisualBounds' }]
+          description: Finite, positive rectangle inside the image.
+        name: { type: string, maxLength: 255, nullable: true }
     BrowserVisualAssertionInput:
       type: object
-      description: Saved visual assertion. The existing Java comparator and thresholds are unchanged. Baseline images are raw captures, never WebRTC video frames. Omitted exclusions mean an empty list.
+      description: Saved visual assertion. Baseline images are raw page captures. Omitted exclusions mean an empty list. Supply either an inline baseline (`baselineScreenshotBase64`, optional `baselineSemanticJson`) or both `baselineArtifactId` and `baselineRevisionId` of a stored baseline.
       properties:
         enabled: { type: boolean }
         name: { type: string, maxLength: 255 }
@@ -3781,7 +3754,14 @@ components:
           type: string
           format: byte
           description: Raw baseline capture supplied during authoring; omitted from saved definition reads.
-        baselineSemanticJson: { type: string, maxLength: 12000 }
+        baselineSemanticJson: { type: string, maxLength: 131072 }
+        baselineArtifactId: { type: string, format: uuid, nullable: true }
+        baselineRevisionId: { type: string, format: uuid, nullable: true }
+        elements:
+          type: array
+          maxItems: 12
+          description: Required for ELEMENT scope, 1 to 12 items. Elements in the same frame cannot share a selector or contain one another.
+          items: { $ref: '#/components/schemas/BrowserVisualElement' }
     BrowserVisualAssertion:
       type: object
       description: Persisted visual definition. Revisions are server-owned; baseline bytes are fetched separately through retained artifact references.
@@ -3806,6 +3786,11 @@ components:
           type: array
           maxItems: 250
           items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
+        elements:
+          type: array
+          maxItems: 12
+          nullable: true
+          items: { $ref: '#/components/schemas/BrowserVisualElement' }
     BrowserVisualComparisonSummary:
       type: object
       description: Immutable visual evidence embedded in a Flow run or Snapshot behavior payload. Empty diagnostic/exclusion lists may be omitted. Fetch the comparison detail lazily for review capabilities.
@@ -3838,6 +3823,18 @@ components:
         changedExcludedRegionIndexes:
           type: array
           items: { type: integer, minimum: 0 }
+        baselineElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the baseline capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
+        actualElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the current capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
     BrowserVisualDiffRegion:
       type: object
       required: [x, y, width, height, diffPixels, leftRatio, topRatio, widthRatio, heightRatio]
@@ -3868,19 +3865,6 @@ components:
         excludeAreaAndRecompare: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
     BrowserVisualPromoteBaselineRequest:
       type: object
-      required: [actionId, expectedAssertionRevision]
-      properties:
-        actionId:
-          type: string
-          format: uuid
-          description: Client-generated idempotency key for this review command.
-        expectedAssertionRevision:
-          type: integer
-          format: int64
-          minimum: 1
-          description: Current assertion revision. A stale value is rejected with HTTP 409.
-    BrowserVisualExcludeAndRecompareRequest:
-      type: object
       required: [actionId, expectedAssertionRevision, excludedRegions]
       properties:
         actionId:
@@ -3895,8 +3879,37 @@ components:
         excludedRegions:
           type: array
           maxItems: 250
-          description: Complete normalized exclusion set for the next assertion revision. Overlaps are valid; rectangles crossing right or bottom edges are clamped to the comparison canvas.
+          description: Complete normalized exclusion set saved with the new baseline. Send an empty list to keep no exclusions.
           items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
+    BrowserVisualExcludeAndRecompareRequest:
+      type: object
+      required: [expectedAssertionRevision, excludedRegions]
+      properties:
+        expectedAssertionRevision:
+          type: integer
+          format: int64
+          minimum: 1
+          description: Current assertion revision. A stale value is rejected with HTTP 409.
+        excludedRegions:
+          type: array
+          maxItems: 250
+          description: Complete normalized exclusion set to preview. Overlaps are valid; rectangles crossing right or bottom edges are clamped to the comparison canvas.
+          items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
+    BrowserVisualExclusionPreview:
+      type: object
+      description: Result of recomparing the retained captures with the proposed exclusions. Nothing is saved; the comparison and its assertion stay unchanged.
+      required: [comparisonId, assertionRevision, status, changedRegions, changedExcludedRegionIndexes]
+      properties:
+        comparisonId: { type: string, format: uuid }
+        assertionRevision: { type: integer, format: int64, minimum: 0 }
+        status: { $ref: '#/components/schemas/BrowserVisualComparisonStatus' }
+        changedRegions:
+          type: array
+          items: { $ref: '#/components/schemas/BrowserVisualDiffRegion' }
+        changedExcludedRegionIndexes:
+          type: array
+          description: Indexes into the submitted `excludedRegions` whose area still contains a change.
+          items: { type: integer, minimum: 0 }
     BrowserVisualComparison:
       type: object
       description: Immutable visual comparison generation. Baseline promotion creates a new baseline revision; it never deletes evidence referenced by older comparisons or snapshots.
@@ -3938,6 +3951,18 @@ components:
           uniqueItems: true
           items: { type: integer, minimum: 0 }
         reviewCapabilities: { $ref: '#/components/schemas/BrowserVisualReviewCapabilities' }
+        baselineElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the baseline capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
+        actualElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the current capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
     DocumentVisualDiffStatus:
       type: string
       enum: [WAITING_FOR_EXPECTED, READY, FAILED, EXPIRED]
@@ -5134,18 +5159,6 @@ components:
             definition:
               allOf: [{ $ref: '#/components/schemas/FlowRecoveryProjection' }]
               nullable: true
-    FlowRecoveryInput:
-      type: object
-      required: [manifestHash, name, bindings]
-      properties:
-        manifestHash: { type: string, pattern: '^[a-f0-9]{64}$' }
-        name: { type: string, minLength: 1, maxLength: 255 }
-        description: { type: string, maxLength: 1000, nullable: true }
-        bindings:
-          type: object
-          maxProperties: 1000
-          description: Exactly the binding keys requested by preview. Values must be scalar strings, numbers or booleans with their declared type, or variable placeholders; nested objects and null are rejected. Total encoded bindings at most 4 MiB. Values are not retained in the operation journal.
-          additionalProperties: true
     FlowRecoveryBinding:
       type: object
       required: [key, path, valueType]

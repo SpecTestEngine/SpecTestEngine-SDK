@@ -39,13 +39,17 @@ update request without mapping it to the input model.
       }],
       "visualAssertion": {
         "enabled": true,
-        "scopeType": "REGION",
+        "scopeType": "ELEMENT",
         "compareMode": "LAYOUT",
         "stopPolicy": "CONTINUE_AND_REVIEW",
-        "bounds": {
-          "leftRatio": 0.55, "topRatio": 0.18,
-          "widthRatio": 0.4, "heightRatio": 0.68
-        },
+        "elements": [{
+          "selector": "[data-testid=order-summary]",
+          "name": "Order summary",
+          "bounds": {
+            "leftRatio": 0.55, "topRatio": 0.18,
+            "widthRatio": 0.4, "heightRatio": 0.68
+          }
+        }],
         "excludedRegions": [{
           "xRatio": 0.04, "yRatio": 0.82,
           "widthRatio": 0.48, "heightRatio": 0.12,
@@ -61,7 +65,8 @@ Without an existing or supplied raw baseline capture, the first visual check can
 `BASELINE_MISSING`; this is not a silently accepted baseline. Review its Current capture explicitly.
 
 `PAGE` exclusions use the page image. `ELEMENT` exclusions use the selected element image.
-`REGION` bounds select the page crop, while exclusions use coordinates local to that crop.
+`ELEMENT` scope needs 1 to 12 selected elements with the reference bounds recorded on the baseline;
+elements in the same frame cannot share a selector or contain one another.
 Coordinates are finite ratios in `[0, 1]`, with positive width and height. Rectangles crossing the
 right/bottom edge are clipped without moving their origin; empty clipped areas are rejected.
 Overlaps are valid, at most 250 regions are accepted, and an optional reason is trimmed and limited
@@ -89,18 +94,18 @@ queries. Action capabilities are server-authoritative.
 
 | UI decision | Generated operation | Request |
 | --- | --- | --- |
-| Use current as new baseline | `useCurrentBrowserVisualAsNewBaseline` | `actionId`, `expectedAssertionRevision` |
-| Exclude area and recompare | `excludeBrowserVisualAreaAndRecompare` | `actionId`, `expectedAssertionRevision`, complete `excludedRegions` |
+| Use current as new baseline | `useCurrentBrowserVisualAsNewBaseline` | `actionId`, `expectedAssertionRevision`, complete `excludedRegions` |
+| Exclude area and recompare (preview) | `excludeBrowserVisualAreaAndRecompare` | `expectedAssertionRevision`, complete `excludedRegions` |
 
-Use one UUID `actionId` for one logical request. If transport fails, retry that exact body and ID;
-do not create another logical action. A changed payload is a new user decision. HTTP 409 means the
+Use one UUID `actionId` for one promotion. If transport fails, retry that exact body and ID; do
+not create another logical action. A changed payload is a new user decision. HTTP 409 means the
 definition or action conflicts: reload instead of blindly retrying against the latest revision.
 HTTP 401/403 requires renewed authorization, not a fabricated successful result.
 
 Promotion changes the active baseline definition and returns the applied baseline revision.
-Historical comparisons retain their original Expected and Current references. Exclusion review
-creates a linked generation from the same raw captures, without running the browser again. A change
-outside the exclusions still fails. For Flow-owned assertions, an action succeeds only when the
+Historical comparisons retain their original Expected and Current references. The exclusion
+preview recompares the retained captures without running the browser and saves nothing; a change
+outside the exclusions still fails. Promotion saves the exclusions with the new baseline. For Flow-owned assertions, an action succeeds only when the
 Flow definition is updated; treat any failure as not applied.
 
 ## Retention and cancellation

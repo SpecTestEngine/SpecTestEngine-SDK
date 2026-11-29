@@ -409,18 +409,18 @@ company and active project selected by the bearer token; the viewer URL is prote
 the SDK. Retrieve an immutable comparison generation, download its retained Baseline, Current, or
 Diff PNG artifacts, and inspect the action capabilities returned by the server.
 
-The two explicit outcomes are `useCurrentBrowserVisualAsNewBaseline` and
-`excludeBrowserVisualAreaAndRecompare`. Baseline promotion
-creates a new immutable baseline revision; it does not delete artifacts referenced by historical
-comparisons or Snapshot Timeline. Exclusion review sends the complete normalized region set and
-creates a child comparison generation with the existing Browser comparator.
+`excludeBrowserVisualAreaAndRecompare` previews the comparison with a proposed exclusion set,
+using the retained captures, and saves nothing. `useCurrentBrowserVisualAsNewBaseline` creates a
+new immutable baseline revision and saves the complete exclusion set with it; it does not delete
+artifacts referenced by historical comparisons or Snapshot Timeline.
 
-Each exclusion rectangle is relative to the active comparison canvas: the page for `PAGE`, the
-captured element for `ELEMENT`, or the crop selected by `REGION` bounds. Masks affect visual
-pixel/SSIM/region and scoped semantic comparison, and never hide URL, title, or network assertion failures. Send a new UUID `actionId`
-and the current positive `expectedAssertionRevision` for mutating review commands. Replaying the
-same action is idempotent; a stale revision is rejected with HTTP 409 instead of overwriting newer
-work.
+Each exclusion rectangle is relative to the active comparison canvas: the page for `PAGE`, or the
+selected element canvas for `ELEMENT`. `ELEMENT` scope lists 1 to 12 selected elements, each with a
+selector and the reference bounds recorded on the baseline capture. Masks affect visual
+pixel/SSIM/region and scoped semantic comparison, and never hide URL, title, or network assertion
+failures. Send a new UUID `actionId` and the current positive `expectedAssertionRevision` when
+promoting a baseline; the preview needs only the revision. Replaying the same promotion is
+idempotent; a stale revision is rejected with HTTP 409 instead of overwriting newer work.
 
 The current contract types Browser actions and inline macros in `FlowInput`, the flattened saved
 `FlowStep` read model, and visual lineage in `FlowRunStep`. The saved Flow read model is not
