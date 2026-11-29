@@ -4799,15 +4799,11 @@ components:
             maxItems: 100
             items: { type: string, maxLength: 255 }
     FlowStoreValue:
-      oneOf:
-        - type: string
-          description: A path such as `$.id`, `request.body.email` or `xpath://*[local-name()='id']`.
-        - type: object
-          required: [path, case]
-          additionalProperties: false
-          properties:
-            path: { type: string }
-            case: { type: string, description: The label of the case the value is read from. }
+      description: >-
+        Either a path string such as `$.id`, `request.body.email` or `xpath://*[local-name()='id']`, or, for a step
+        whose specification has cases, an object `{"path": "$.id", "case": "<case label>"}` naming the case the value
+        is read from. Any other shape is rejected. The value is left untyped so every generated client can carry both
+        forms.
     BrowserActionType:
       type: string
       enum: [NAVIGATE, OPEN_PAGE, SWITCH_PAGE, GO_BACK, GO_FORWARD, REFRESH, CLOSE_PAGE, CLICK, DOUBLE_CLICK, DRAG, SCROLL, FILL, PASTE_ADDRESS_BAR, PRESS, SELECT_OPTION, EXTRACT_TEXT]
