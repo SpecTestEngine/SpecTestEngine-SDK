@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: SpecTestEngine Public API
-  version: 1.0.0-alpha.10
+  version: 1.0.0-alpha.1
   description: |
     The versioned integration contract for creating, running, observing, and exporting
     SpecTestEngine test assets. The API is project-scoped: the bearer token selects the
-    company and active project, and clients must not send internal owner identifiers.
+    company and active project, so requests never carry company or user identifiers.
 
     Execution and assertion results retain the exact strings `----------------PASS-------------------`,
     `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON.
@@ -21,11 +21,11 @@ info:
     credentials, then provide a token only when calling the API. See the SDK authentication guide
     for the complete public procedure.
 
-    This alpha contract covers stable request/response workflows plus the bounded asynchronous
+    This alpha contract covers request/response workflows plus the bounded asynchronous
     lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording,
     MCP tools, and AI conversations are documented separately. Browser visual comparison review is
-    exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain
-    internal implementation details.
+    a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly
+    between versions; only the latest alpha is supported.
   contact:
     name: SpecTestEngine Support
     email: support@ste.software
@@ -39,8 +39,6 @@ externalDocs:
 servers:
   - url: https://app.ste.software
     description: Production
-  - url: http://localhost
-    description: Local Docker gateway
 security:
   - BearerAuth: []
 tags:
@@ -126,7 +124,7 @@ paths:
     post:
       tags: [Browser visual reviews]
       summary: Exclude area and recompare
-      description: Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+      description: Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
       operationId: excludeBrowserVisualAreaAndRecompare
       x-sdk-stability: preview
       x-idempotent: true
@@ -140,42 +138,17 @@ paths:
               $ref: '#/components/schemas/BrowserVisualExcludeAndRecompareRequest'
       responses:
         '200':
-          description: New comparison generation linked to the source and root comparisons.
+          description: Preview of the comparison with the proposed exclusions.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/BrowserVisualComparison'
+                $ref: '#/components/schemas/BrowserVisualExclusionPreview'
         '409':
-          description: The expected assertion revision is stale or the action id conflicts with another command.
+          description: The expected assertion revision is stale.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-        default:
-          $ref: '#/components/responses/ErrorResponse'
-  /browser/visual/comparisons/{comparisonId}/keep-as-regression:
-    post:
-      tags: [Browser visual reviews]
-      summary: Keep as regression
-      description: Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-      operationId: keepBrowserVisualAsRegression
-      x-sdk-stability: preview
-      x-idempotent: true
-      parameters:
-        - $ref: '#/components/parameters/BrowserVisualComparisonId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/BrowserVisualKeepRegressionRequest'
-      responses:
-        '200':
-          description: Comparison marked as a confirmed regression.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BrowserVisualComparison'
         default:
           $ref: '#/components/responses/ErrorResponse'
   /browser/visual/artifacts/{artifactId}/content:
@@ -1216,22 +1189,6 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
-  /engine/streaming/capabilities:
-    get:
-      tags: [Streaming specifications]
-      summary: Get streaming engine capabilities and enforced limits
-      operationId: getStreamingCapabilities
-      x-sdk-stability: preview
-      x-idempotent: true
-      responses:
-        '200':
-          description: Supported transports, codecs, actions, expected* assertion fields, endpoint schemes, and hard limits.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StreamingCapabilities'
-        default:
-          $ref: '#/components/responses/ErrorResponse'
   /test/streaming-spec/validate-draft:
     post:
       tags: [Streaming specifications]
@@ -1988,6 +1945,31 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryCurrentDependency' }
         default: { $ref: '#/components/responses/ErrorResponse' }
+  /test/flow/run/saved/{runId}/recovery/draft-run:
+    post:
+      tags: [Flows]
+      summary: Run an edited Flow Recovery draft without saving it
+      description: Runs the reviewed draft once and returns the run result. The draft Flow and its dependencies are not saved. Counts as a Flow run. Available to signed-in users, not to connected agents.
+      operationId: runFlowRecoveryDraft
+      x-sdk-stability: preview
+      x-idempotent: false
+      parameters:
+        - name: runId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FlowRecoveryDraftInput' }
+      responses:
+        '200':
+          description: Result of the draft run.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlowRun' }
+        default: { $ref: '#/components/responses/ErrorResponse' }
   /test/flow/run/saved/{runId}/recovery/restore:
     post:
       tags: [Flows]
@@ -2062,26 +2044,6 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryOperation' }
         default: { $ref: '#/components/responses/ErrorResponse' }
-  /test/flow/run/saved/{runId}/recovery/preview:
-    get:
-      tags: [Flows]
-      summary: Preview an independent Flow recovery from a saved run
-      description: Read-only historical authoring preview. Requires current source Flow/project and dependency read access. Legacy or incomplete evidence is explicitly unavailable. Does not execute tests or create artifacts.
-      operationId: previewFlowRecovery
-      x-sdk-stability: preview
-      x-idempotent: true
-      parameters:
-        - name: runId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Eligibility, historical definition, binding requirements and bounded dependency summaries.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FlowRecoveryPreview' }
-        default: { $ref: '#/components/responses/ErrorResponse' }
   /test/flow/run/saved/{runId}/recovery/dependencies:
     get:
       tags: [Flows]
@@ -2100,7 +2062,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
       responses:
         '200':
-          description: Summary-shaped page, without nested DSL, binaries or worker authority.
+          description: Summary-shaped page, without nested DSL or binaries.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryDependencyPage' }
@@ -2127,49 +2089,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryDependencyDetail' }
-        default: { $ref: '#/components/responses/ErrorResponse' }
-  /test/flow/run/saved/{runId}/recovery:
-    post:
-      tags: [Flows]
-      summary: Recover a saved run as a new Flow and new dependency copies
-      description: Explicitly creates independent owned artifacts. Originals, snapshots and scheduled bindings are unchanged; tests are not executed. Requires current Flow create and owning specification/macro create permissions and entitlements. Keep the same key and identical body after an ambiguous response; GET status never resumes writes. Partial copies remain tracked. Agent-delegated grants are not supported.
-      operationId: createFlowRecovery
-      x-sdk-stability: preview
-      x-idempotent: true
-      parameters:
-        - name: runId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/FlowRecoveryInput' }
-      responses:
-        '200':
-          description: Confirmed completed operation; retries reuse its result identities.
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FlowRecoveryOperation' }
-        '202':
-          description: Accepted or unconfirmed operation. Read its status; resume only this same intent explicitly.
-          headers:
-            Location:
-              schema: { type: string }
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/FlowRecoveryOperation' }
-        '409':
-          $ref: '#/components/responses/ErrorResponse'
-        '422':
-          $ref: '#/components/responses/ErrorResponse'
-        '429':
-          $ref: '#/components/responses/ErrorResponse'
         default: { $ref: '#/components/responses/ErrorResponse' }
   /test/flow/run/recovery-operations/{operationId}:
     get:
@@ -3767,8 +3686,8 @@ components:
       example: 0197f0ab-42e7-7a31-8a9c-591a8ee54c12
     BrowserVisualScopeType:
       type: string
-      enum: [PAGE, ELEMENT, REGION]
-      description: PAGE compares the page canvas, ELEMENT the selected element canvas, and REGION a page crop selected by normalized bounds.
+      enum: [PAGE, ELEMENT]
+      description: PAGE compares the page canvas. ELEMENT compares the selected elements listed in `elements`.
     BrowserVisualCompareMode:
       type: string
       enum: [STRICT, LAYOUT, TEXT_AND_LAYOUT, TEXT_ONLY]
@@ -3781,10 +3700,10 @@ components:
       enum: ["----------------PASS-------------------", "----------------FAIL-------------------", BASELINE_MISSING, REVIEW_REQUIRED]
     BrowserVisualDecisionStatus:
       type: string
-      enum: [UNREVIEWED, EXPECTED_CHANGE, EXCLUDED_AND_RECOMPARED, CONFIRMED_REGRESSION, NEEDS_INVESTIGATION]
+      enum: [UNREVIEWED, EXPECTED_CHANGE]
     BrowserVisualExcludedRegion:
       type: object
-      description: Normalized rectangle relative to the active PAGE, ELEMENT, or REGION comparison canvas. Exclusions apply before pixel, SSIM, changed-region and scoped semantic comparison; URL, title, and network checks remain active. Overlaps are valid. Right/bottom overflow is clipped without moving the origin; a rectangle without in-canvas area is rejected.
+      description: Normalized rectangle relative to the active comparison canvas (the page for PAGE, the selected element canvas for ELEMENT). Exclusions apply before pixel, SSIM, changed-region and scoped semantic comparison; URL, title, and network checks remain active. Overlaps are valid. Right/bottom overflow is clipped without moving the origin; a rectangle without in-canvas area is rejected.
       required: [xRatio, yRatio, widthRatio, heightRatio]
       properties:
         xRatio: { type: number, format: double, minimum: 0, maximum: 1 }
@@ -3794,15 +3713,26 @@ components:
         reason: { type: string, nullable: true, maxLength: 300 }
     BrowserVisualBounds:
       type: object
-      description: Normalized capture rectangle in page coordinates for REGION scope. Excluded regions are relative to the resulting cropped canvas, not to these page coordinates.
+      description: Normalized rectangle in page coordinates.
       properties:
         leftRatio: { type: number, format: double, minimum: 0, maximum: 1 }
         topRatio: { type: number, format: double, minimum: 0, maximum: 1 }
         widthRatio: { type: number, format: double, minimum: 0, maximum: 1 }
         heightRatio: { type: number, format: double, minimum: 0, maximum: 1 }
+    BrowserVisualElement:
+      type: object
+      description: One selected element for ELEMENT scope, with the reference bounds recorded on the baseline capture.
+      required: [selector, bounds]
+      properties:
+        selector: { type: string, maxLength: 1000 }
+        frameSelector: { type: string, maxLength: 1000, nullable: true }
+        bounds:
+          allOf: [{ $ref: '#/components/schemas/BrowserVisualBounds' }]
+          description: Finite, positive rectangle inside the image.
+        name: { type: string, maxLength: 255, nullable: true }
     BrowserVisualAssertionInput:
       type: object
-      description: Saved visual assertion. The existing Java comparator and thresholds are unchanged. Baseline images are raw captures, never WebRTC video frames. Omitted exclusions mean an empty list.
+      description: Saved visual assertion. Baseline images are raw page captures. Omitted exclusions mean an empty list. Supply either an inline baseline (`baselineScreenshotBase64`, optional `baselineSemanticJson`) or both `baselineArtifactId` and `baselineRevisionId` of a stored baseline.
       properties:
         enabled: { type: boolean }
         name: { type: string, maxLength: 255 }
@@ -3824,7 +3754,14 @@ components:
           type: string
           format: byte
           description: Raw baseline capture supplied during authoring; omitted from saved definition reads.
-        baselineSemanticJson: { type: string, maxLength: 12000 }
+        baselineSemanticJson: { type: string, maxLength: 131072 }
+        baselineArtifactId: { type: string, format: uuid, nullable: true }
+        baselineRevisionId: { type: string, format: uuid, nullable: true }
+        elements:
+          type: array
+          maxItems: 12
+          description: Required for ELEMENT scope, 1 to 12 items. Elements in the same frame cannot share a selector or contain one another.
+          items: { $ref: '#/components/schemas/BrowserVisualElement' }
     BrowserVisualAssertion:
       type: object
       description: Persisted visual definition. Revisions are server-owned; baseline bytes are fetched separately through retained artifact references.
@@ -3849,6 +3786,11 @@ components:
           type: array
           maxItems: 250
           items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
+        elements:
+          type: array
+          maxItems: 12
+          nullable: true
+          items: { $ref: '#/components/schemas/BrowserVisualElement' }
     BrowserVisualComparisonSummary:
       type: object
       description: Immutable visual evidence embedded in a Flow run or Snapshot behavior payload. Empty diagnostic/exclusion lists may be omitted. Fetch the comparison detail lazily for review capabilities.
@@ -3881,6 +3823,18 @@ components:
         changedExcludedRegionIndexes:
           type: array
           items: { type: integer, minimum: 0 }
+        baselineElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the baseline capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
+        actualElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the current capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
     BrowserVisualDiffRegion:
       type: object
       required: [x, y, width, height, diffPixels, leftRatio, topRatio, widthRatio, heightRatio]
@@ -3905,25 +3859,11 @@ components:
         disabledReason: { type: string, nullable: true }
     BrowserVisualReviewCapabilities:
       type: object
-      required: [useCurrentAsNewBaseline, excludeAreaAndRecompare, keepAsRegression]
+      required: [useCurrentAsNewBaseline, excludeAreaAndRecompare]
       properties:
         useCurrentAsNewBaseline: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
         excludeAreaAndRecompare: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
-        keepAsRegression: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
     BrowserVisualPromoteBaselineRequest:
-      type: object
-      required: [actionId, expectedAssertionRevision]
-      properties:
-        actionId:
-          type: string
-          format: uuid
-          description: Client-generated idempotency key for this review command.
-        expectedAssertionRevision:
-          type: integer
-          format: int64
-          minimum: 1
-          description: Current assertion revision. A stale value is rejected with HTTP 409.
-    BrowserVisualExcludeAndRecompareRequest:
       type: object
       required: [actionId, expectedAssertionRevision, excludedRegions]
       properties:
@@ -3939,21 +3879,37 @@ components:
         excludedRegions:
           type: array
           maxItems: 250
-          description: Complete normalized exclusion set for the next assertion revision. Overlaps are valid; rectangles crossing right or bottom edges are clamped to the comparison canvas.
+          description: Complete normalized exclusion set saved with the new baseline. Send an empty list to keep no exclusions.
           items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
-    BrowserVisualKeepRegressionRequest:
+    BrowserVisualExcludeAndRecompareRequest:
       type: object
-      required: [actionId, expectedAssertionRevision]
+      required: [expectedAssertionRevision, excludedRegions]
       properties:
-        actionId:
-          type: string
-          format: uuid
-          description: Client-generated idempotency key for this review command.
         expectedAssertionRevision:
           type: integer
           format: int64
           minimum: 1
           description: Current assertion revision. A stale value is rejected with HTTP 409.
+        excludedRegions:
+          type: array
+          maxItems: 250
+          description: Complete normalized exclusion set to preview. Overlaps are valid; rectangles crossing right or bottom edges are clamped to the comparison canvas.
+          items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
+    BrowserVisualExclusionPreview:
+      type: object
+      description: Result of recomparing the retained captures with the proposed exclusions. Nothing is saved; the comparison and its assertion stay unchanged.
+      required: [comparisonId, assertionRevision, status, changedRegions, changedExcludedRegionIndexes]
+      properties:
+        comparisonId: { type: string, format: uuid }
+        assertionRevision: { type: integer, format: int64, minimum: 0 }
+        status: { $ref: '#/components/schemas/BrowserVisualComparisonStatus' }
+        changedRegions:
+          type: array
+          items: { $ref: '#/components/schemas/BrowserVisualDiffRegion' }
+        changedExcludedRegionIndexes:
+          type: array
+          description: Indexes into the submitted `excludedRegions` whose area still contains a change.
+          items: { type: integer, minimum: 0 }
     BrowserVisualComparison:
       type: object
       description: Immutable visual comparison generation. Baseline promotion creates a new baseline revision; it never deletes evidence referenced by older comparisons or snapshots.
@@ -3995,6 +3951,18 @@ components:
           uniqueItems: true
           items: { type: integer, minimum: 0 }
         reviewCapabilities: { $ref: '#/components/schemas/BrowserVisualReviewCapabilities' }
+        baselineElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the baseline capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
+        actualElements:
+          type: array
+          maxItems: 12
+          nullable: true
+          description: Element rectangles found on the current capture for ELEMENT scope.
+          items: { $ref: '#/components/schemas/BrowserVisualBounds' }
     DocumentVisualDiffStatus:
       type: string
       enum: [WAITING_FOR_EXPECTED, READY, FAILED, EXPIRED]
@@ -4239,44 +4207,6 @@ components:
         valid: { type: boolean, enum: [true] }
         specType: { type: string, enum: [STREAMING] }
         transport: { $ref: '#/components/schemas/StreamingTransport' }
-    StreamingCapabilities:
-      type: object
-      required: [engine, storage, formats, transports, schemes, codecs, actions, eventAssertionFields, limits]
-      properties:
-        engine: { type: string, enum: [STREAMING] }
-        storage: { type: string }
-        formats:
-          type: array
-          items: { type: string, enum: [JSON, YAML] }
-        transports:
-          type: array
-          items: { $ref: '#/components/schemas/StreamingTransport' }
-        schemes:
-          type: object
-          additionalProperties:
-            type: array
-            items: { type: string }
-        codecs:
-          type: array
-          items: { type: string }
-        actions:
-          type: array
-          items: { type: string }
-        eventAssertionFields:
-          type: array
-          items: { type: string }
-        limits:
-          $ref: '#/components/schemas/StreamingLimits'
-    StreamingLimits:
-      type: object
-      required: [maxDuration, maxIdleTimeout, maxEvents, maxBytes, maxEventBytes, maxConcurrentRunsPerCompany]
-      properties:
-        maxDuration: { type: string, format: duration, example: PT5M }
-        maxIdleTimeout: { type: string, format: duration, example: PT1M }
-        maxEvents: { type: integer, minimum: 1 }
-        maxBytes: { type: integer, format: int64, minimum: 1 }
-        maxEventBytes: { type: integer, format: int64, minimum: 1 }
-        maxConcurrentRunsPerCompany: { type: integer, minimum: 1 }
     StreamingSpecificationSummary:
       type: object
       required: [id, name, specType, transport, endpoint, codec, createdAt, updatedAt]
@@ -4845,12 +4775,39 @@ components:
         storeValues:
           type: object
           maxProperties: 500
+          description: |
+            Values this step stores for later steps. A plain step maps a variable to a path (`"orderId": "$.id"`).
+            A step whose specification has cases names the case explicitly: `"orderId.express": {"path": "$.id", "case": "express delivery"}`.
+            There is no implicit last case. A key the response does not have makes the variable missing: a later step
+            that uses it is not sent and is an Execution error with the reason, and the Flow continues.
           additionalProperties:
-            type: string
+            $ref: '#/components/schemas/FlowStoreValue'
         overrideValues:
           type: object
           maxProperties: 500
+          description: An exact `${name}` keeps the stored value's JSON type; inside text, values are inserted as text.
           additionalProperties: true
+        overrideCases:
+          type: object
+          maxProperties: 500
+          description: |
+            For a step whose specification has cases: the case labels that receive each override. An override without
+            an entry reaches every case. Fields cases cannot change (url, method, query, path; Streaming transport and
+            endpoint) always reach every case.
+          additionalProperties:
+            type: array
+            maxItems: 100
+            items: { type: string, maxLength: 255 }
+    FlowStoreValue:
+      oneOf:
+        - type: string
+          description: A path such as `$.id`, `request.body.email` or `xpath://*[local-name()='id']`.
+        - type: object
+          required: [path, case]
+          additionalProperties: false
+          properties:
+            path: { type: string }
+            case: { type: string, description: The label of the case the value is read from. }
     BrowserActionType:
       type: string
       enum: [NAVIGATE, OPEN_PAGE, SWITCH_PAGE, GO_BACK, GO_FORWARD, REFRESH, CLOSE_PAGE, CLICK, DOUBLE_CLICK, DRAG, SCROLL, FILL, PASTE_ADDRESS_BAR, PRESS, SELECT_OPTION, EXTRACT_TEXT]
@@ -5076,12 +5033,8 @@ components:
           maxItems: 1000
           items:
             $ref: '#/components/schemas/FlowStepInput'
-        globalVariableFallbacks:
-          type: object
-          maxProperties: 500
-          additionalProperties:
-            type: string
-            maxLength: 10000
+        variables:
+          $ref: '#/components/schemas/VariableValues'
         browserSession:
           $ref: '#/components/schemas/BrowserSessionInput'
     Flow:
@@ -5092,7 +5045,7 @@ components:
         flowId: { $ref: '#/components/schemas/UuidV7' }
         name: { type: string }
         description: { type: string, nullable: true }
-        globalVariableFallbacks: { type: object, additionalProperties: { type: string } }
+        variables: { $ref: '#/components/schemas/VariableValues' }
         browserStartUrl: { type: string, nullable: true }
         browserViewportWidth: { type: integer, nullable: true }
         browserViewportHeight: { type: integer, nullable: true }
@@ -5140,8 +5093,9 @@ components:
         expectedNetworkCalls:
           type: array
           items: { $ref: '#/components/schemas/BrowserNetworkExpectation' }
-        storeValues: { type: object, additionalProperties: { type: string } }
+        storeValues: { type: object, additionalProperties: { $ref: '#/components/schemas/FlowStoreValue' } }
         overrideValues: { type: object, additionalProperties: true }
+        overrideCases: { type: object, additionalProperties: { type: array, items: { type: string } } }
     FlowRecoveryDraftInput:
       type: object
       required: [manifestHash, mode, draft, expectedFlowRevision, sourceStepIds, dependencyRevisions, bindings]
@@ -5205,18 +5159,6 @@ components:
             definition:
               allOf: [{ $ref: '#/components/schemas/FlowRecoveryProjection' }]
               nullable: true
-    FlowRecoveryInput:
-      type: object
-      required: [manifestHash, name, bindings]
-      properties:
-        manifestHash: { type: string, pattern: '^[a-f0-9]{64}$' }
-        name: { type: string, minLength: 1, maxLength: 255 }
-        description: { type: string, maxLength: 1000, nullable: true }
-        bindings:
-          type: object
-          maxProperties: 1000
-          description: Exactly the binding keys requested by preview. Values must be scalar strings, numbers or booleans with their declared type, or variable placeholders; nested objects and null are rejected. Total encoded bindings at most 4 MiB. Values are not retained in the operation journal.
-          additionalProperties: true
     FlowRecoveryBinding:
       type: object
       required: [key, path, valueType]
@@ -5230,7 +5172,7 @@ components:
       type: object
       required: [bindings]
       properties:
-        definitionJson: { type: string, nullable: true, description: Safe authoring JSON only; no runtime values or worker grants. }
+        definitionJson: { type: string, nullable: true, description: Safe authoring JSON only; no runtime values. }
         bindings: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/FlowRecoveryBinding' } }
         unavailableReason: { type: string, nullable: true }
     FlowRecoveryDependency:
@@ -5269,7 +5211,7 @@ components:
         flowId: { type: string, format: uuid }
         name: { type: string }
         description: { type: string, nullable: true }
-        globalVariableFallbacks: { type: object, additionalProperties: { type: string } }
+        variables: { $ref: '#/components/schemas/VariableValues' }
         browserStartUrl: { type: string, nullable: true }
         browserViewportWidth: { type: integer, nullable: true }
         browserViewportHeight: { type: integer, nullable: true }
@@ -5461,6 +5403,16 @@ components:
     JsonValue:
       description: A JSON value whose shape depends on the captured test subject and step type.
       nullable: true
+    VariableValues:
+      type: object
+      description: |
+        Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+        `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+        inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+        serialized characters per value. A run never writes values back.
+      maxProperties: 500
+      additionalProperties:
+        $ref: '#/components/schemas/JsonValue'
     RunBatchInput:
       type: object
       required: [name, environment]
@@ -5844,17 +5796,7 @@ components:
           nullable: true
           maxLength: 4000
         variables:
-          type: object
-          maxProperties: 500
-          additionalProperties:
-            type: string
-            maxLength: 10000
-        globalVariableFallbacks:
-          type: object
-          maxProperties: 500
-          additionalProperties:
-            type: string
-            maxLength: 10000
+          $ref: '#/components/schemas/VariableValues'
     RequestWorkspace:
       allOf:
         - $ref: '#/components/schemas/RequestWorkspaceInput'
@@ -5972,7 +5914,11 @@ components:
             additionalProperties: true
     DocumentAssetReference:
       type: object
-      required: [assetId, fileName, contentType, sizeBytes, sha256, objectKey, fieldName]
+      description: >-
+        A stored request file. Reuse the reference returned by the upload unchanged; the server finds the file
+        from its asset id and rejects any field not listed here.
+      additionalProperties: false
+      required: [assetId, fileName, contentType, sizeBytes, sha256, fieldName]
       properties:
         assetId:
           $ref: '#/components/schemas/UuidV7'
@@ -5990,9 +5936,6 @@ components:
         sha256:
           type: string
           pattern: '^[a-f0-9]{64}$'
-        objectKey:
-          type: string
-          maxLength: 1024
         fieldName:
           type: string
           maxLength: 255
@@ -6008,10 +5951,7 @@ components:
           additionalProperties: true
         globalVariables:
           type: object
-          additionalProperties:
-            type: string
-        globalVariableFallbacks:
-          type: object
+          description: Run-time text values for existing company global variables; the workflow's Global variables win over them.
           additionalProperties:
             type: string
         draftRequest:

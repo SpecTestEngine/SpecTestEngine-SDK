@@ -32,9 +32,7 @@ Typed clients and the canonical public OpenAPI contract for integrating with
 
 ### What You Can Automate
 
-The current public contract covers 151 operations across the core testing workflow:
-
-See [Flow recovery](docs/FLOW-RECOVERY.md) for historical review, typed editable drafts, same-ID restore, optional copy and safe retry/readback.
+The public contract covers the core testing workflow:
 
 | Area | Typical integrations |
 |---|---|
@@ -47,6 +45,8 @@ See [Flow recovery](docs/FLOW-RECOVERY.md) for historical review, typed editable
 | Sentinel | Create checks, queue probes, and retrieve retry and baseline evidence |
 | Generation | Generate self-contained REST/SOAP/GraphQL/Streaming specs from concrete Craftsman evidence, generate tests from OpenAPI, and export portable ATF Java projects |
 | Visual document diffs | Open a protected review link after a failed attachment assertion, upload the reference document, inspect rendered page changes, regenerate immutable comparisons, and prepare a baseline update draft |
+
+See [Flow recovery](docs/FLOW-RECOVERY.md) for historical review, typed editable drafts, same-ID restore, optional copy and safe retry/readback.
 
 Interactive browser recording, MCP transport, and AI conversations are not pretended to be
 ordinary request/response APIs. Streaming test execution itself has an explicit bounded async
@@ -173,7 +173,7 @@ Select an immutable contract explicitly:
 ```bash
 python3 scripts/package-sdk.py \
   --language go \
-  --contract-version 1.0.0-alpha.6
+  --contract-version 1.0.0-alpha.1
 ```
 
 Use `--language all` or `make package` to build all five. Archives and `.sha256` sidecars are written
@@ -221,8 +221,8 @@ export STE_BASE_URL="https://app.ste.software"
 export STE_ACCESS_TOKEN="<short-lived-access-token>"
 ```
 
-The token selects the approved company and project context. Public clients must not send internal
-`ownerCompanyId` or `actorId` values.
+The token selects the approved company and project, so requests never carry company or user
+identifiers.
 
 ### First Request
 
@@ -367,21 +367,20 @@ selection policies, and diff classifications remain strongly typed.
 ### Request Attachments
 
 Upload request files once with `uploadDocumentAsset`. The response is an immutable,
-content-addressed `DocumentAssetReference` containing a UUIDv7 asset id, SHA-256 hash, content
-type, size, object key, and multipart field metadata. Reuse that reference in Craftsman requests,
-fragments, specifications, flows, and generated ATF projects instead of uploading duplicate file
-bytes.
+content-addressed `DocumentAssetReference` containing a UUIDv7 asset id, file name, SHA-256 hash,
+content type, size, and multipart field metadata. Reuse that reference unchanged in Craftsman
+requests, fragments, specifications, flows, and generated ATF projects instead of uploading
+duplicate file bytes. The server finds the file from the asset id and rejects a reference that
+carries any other field.
 
-The SDK never exposes MinIO credentials. Asset access remains project-scoped and is performed by
-SpecTestEngine services.
+The SDK never handles storage credentials; file access stays project-scoped inside SpecTestEngine.
 
 ### Visual Document Diff
 
 A PDF or image attachment assertion can persist normalized page masks in
-`visualAssertion.excludedRegions`. REST, SOAP, and GraphQL engines always evaluate the exact hash
-and structural fingerprint locally first. They call Browser Engine only when that local assertion
-fails and at least one visual exclusion region is configured. Ordinary attachment failures never
-send a response document to Browser Engine and do not use an automatic visual-diff fallback.
+`visualAssertion.excludedRegions`. SpecTestEngine always checks the exact hash and structural
+fingerprint first. A visual comparison runs only when that check fails and at least one exclusion
+region is configured; other attachment failures never start a visual comparison.
 
 For the first failed attachment, explicitly call the capture operation for the saved REST, SOAP,
 or GraphQL specification. For a saved flow, call the flow-step capture operation with its
@@ -407,30 +406,36 @@ company and active project selected by the bearer token; the viewer URL is prote
 
 ### Browser Visual Review
 
-`BrowserVisualReviewsApi` exposes the review surface for saved Browser comparison evidence. It
-does not expose the live Recorder WebRTC transport, execution-worker queues, leases, or storage
-credentials. Retrieve an immutable comparison generation, download its retained Baseline,
-Current, or Diff PNG artifacts, and inspect the action capabilities returned by the server.
+`BrowserVisualReviewsApi` reviews saved Browser comparison evidence; live recording is not part of
+the SDK. Retrieve an immutable comparison generation, download its retained Baseline, Current, or
+Diff PNG artifacts, and inspect the action capabilities returned by the server.
 
-The three explicit outcomes are `useCurrentBrowserVisualAsNewBaseline`,
-`excludeBrowserVisualAreaAndRecompare`, and `keepBrowserVisualAsRegression`. Baseline promotion
-creates a new immutable baseline revision; it does not delete artifacts referenced by historical
-comparisons or Snapshot Timeline. Exclusion review sends the complete normalized region set and
-creates a child comparison generation with the existing Browser comparator.
+`excludeBrowserVisualAreaAndRecompare` previews the comparison with a proposed exclusion set,
+using the retained captures, and saves nothing. `useCurrentBrowserVisualAsNewBaseline` creates a
+new immutable baseline revision and saves the complete exclusion set with it; it does not delete
+artifacts referenced by historical comparisons or Snapshot Timeline.
 
-Each exclusion rectangle is relative to the active comparison canvas: the page for `PAGE`, the
-captured element for `ELEMENT`, or the crop selected by `REGION` bounds. Masks affect visual
-pixel/SSIM/region and scoped semantic comparison, and never hide URL, title, or network assertion failures. Send a new UUID `actionId`
-and the current positive `expectedAssertionRevision` for mutating review commands. Replaying the
-same action is idempotent; a stale revision is rejected with HTTP 409 instead of overwriting newer
-work.
+Each exclusion rectangle is relative to the active comparison canvas: the page for `PAGE`, or the
+selected element canvas for `ELEMENT`. `ELEMENT` scope lists 1 to 12 selected elements, each with a
+selector and the reference bounds recorded on the baseline capture. Masks affect visual
+pixel/SSIM/region and scoped semantic comparison, and never hide URL, title, or network assertion
+failures. Send a new UUID `actionId` and the current positive `expectedAssertionRevision` when
+promoting a baseline; the preview needs only the revision. Replaying the same promotion is
+idempotent; a stale revision is rejected with HTTP 409 instead of overwriting newer work.
 
 The current contract types Browser actions and inline macros in `FlowInput`, the flattened saved
 `FlowStep` read model, and visual lineage in `FlowRunStep`. The saved Flow read model is not
 an update request: use `browserSession.url` and nested `browserAction` when authoring. See
 [`docs/BROWSER-VISUAL-REVIEW.md`](docs/BROWSER-VISUAL-REVIEW.md) for complete scope, replay, review,
-retry, and retention examples. Interactive Recorder transport and worker control remain outside
-the public SDK.
+retry, and retention examples. Interactive recording is not part of the public SDK.
+
+### Prepare Requests and Run Results
+
+REST, SOAP, GraphQL and Streaming each expose paginated eligible preparation catalogs and exact reads by stable reference. A consumer can select a preparation from any of those protocols. Keep `preparation.protocol` and `preparation.ref` explicit; `storeValues` declares typed JSON Pointer outputs, and `${name}` inserts the current run value. The SDK transports definitions and results; it does not sign in, refresh tokens or evaluate assertions itself.
+
+Authored focused checks use `path` with exactly one `value` or string `pattern`. Report operands keep the field names of the step that produced them. Run results use `----------------PASS-------------------`, `----------------FAIL-------------------` and `---------------ERROR-------------------`; lifecycle states and business response values keep their own meaning. The product shows these as Passed, Failed and Execution error.
+
+Browser JSON operands preserve presence as well as type: an omitted `expectedBody` disables that criterion, while `expectedBody: null` checks an explicit JSON null. The same rule applies to focused path `value` operands and outgoing body fields. Generated Java and Go builders support explicit null through their setters/fluent methods; decoded JSON retains null members in nested objects and lists. Optional C# enum fields remain absent until set.
 
 ### Errors
 
@@ -457,12 +462,14 @@ or unredacted secret variables when reporting an SDK error.
 ### Contract and Release Policy
 
 - `/openapi/spectestengine-public-v1.yaml` is the canonical v1 contract.
-- Breaking public changes require a new API/SDK major version.
-- Compatible operations and fields produce a minor SDK release.
-- Generator, template, or documentation fixes produce a patch release.
+- While the contract is in alpha (`1.0.0-alpha.N`), any release can change operations and fields
+  incompatibly. Only the latest alpha is supported, and older alpha contracts are not kept.
+- From `1.0.0`, breaking public changes require a new major version, compatible operations and
+  fields produce a minor release, and generator, template, or documentation fixes produce a patch
+  release.
 - UUID identifiers are opaque strings even though SpecTestEngine currently generates UUIDv7.
-- `stable` operations are expected to preserve compatibility; `beta` operations may receive
-  additive workflow refinements before package publication.
+- Operation stability labels (`stable`, `beta`, `preview`) describe maturity; the compatibility
+  promise starts at `1.0.0`.
 
 Every release candidate must validate immutable contract checksums, regenerate from a clean
 checkout, compile all five supported clients and helpers, run shared contract fixtures, prove ZIP
@@ -479,9 +486,14 @@ CI runs the contract, generator regression and native serialization checks, foll
 generated-output diff and archive determinism. A pull request should include the contract
 change, regenerated clients, and a concise compatibility note.
 
-Public registry publication remains an explicit pre-release task. The checklist is maintained in
-[`docs/TODO-PACKAGE-PUBLISHING.md`](docs/TODO-PACKAGE-PUBLISHING.md); no registry credentials or
-half-configured publishing behavior is present in this repository.
+The preparation smoke checks cover every protocol and typed output metadata in the generated
+clients without contacting a service: Java's `PreparationContractTest`, Go's
+`TestPreparationProtocolAndOutputRoundTrip`, Python's `clients/python/test/test_preparation_contract.py`
+and the C# `scripts/tests/preparation-roundtrip` project. TypeScript also checks
+authorization-transfer metadata; runtime token values never belong in those declarations.
+
+Packages are not yet published to public registries, and this repository holds no registry
+credentials.
 
 ## Security and Support
 
@@ -504,13 +516,3 @@ OpenAPI contract, generated clients, maintained workflow helpers, documentation,
 tooling included here. SpecTestEngine product names and logos remain subject to the trademark
 provision in Section 6 of the license.
 
-
-### Prepare request and native results (alpha10)
-
-REST, SOAP, GraphQL and Streaming each expose paginated eligible preparation catalogs and exact reads by stable reference. A consumer can select a preparation from any of those protocols. Keep `preparation.protocol` and `preparation.ref` explicit; `storeValues` declares typed JSON Pointer outputs, and `${name}` inserts the current run value. The SDK transports definitions and native results; it does not perform Login, token refresh or assertions itself.
-
-Authored focused checks use `path` with exactly one `value` or string `pattern`. Native report operands keep their producer field names. Engine results use `----------------PASS-------------------`, `----------------FAIL-------------------` and `---------------ERROR-------------------`; lifecycle states and business response values retain their own meaning. Product labels remain Passed, Failed and Execution error.
-
-The preparation contract smoke checks cover every protocol and typed output metadata in the generated clients. TypeScript also checks authorization-transfer metadata; runtime token values never belong in those declarations. Java's `PreparationContractTest`, Go's `TestPreparationProtocolAndOutputRoundTrip`, Python's `clients/python/test/test_preparation_contract.py` and the C# `scripts/tests/preparation-roundtrip` project exercise native serialization without contacting a service.
-
-Browser JSON operands preserve presence as well as type: an omitted `expectedBody` disables that criterion, while `expectedBody: null` checks an explicit JSON null. The same rule applies to focused path `value` operands and outgoing body fields. Generated Java and Go builders support explicit null through their setters/fluent methods; decoded JSON retains null members in nested objects and lists. Optional C# enum fields remain absent until set.
