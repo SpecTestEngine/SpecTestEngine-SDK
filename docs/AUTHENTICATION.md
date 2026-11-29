@@ -98,8 +98,8 @@ Pass only the access token to the generated SDK:
 Authorization: Bearer <access-token>
 ```
 
-The token carries the approved company/project context and scopes. Public API requests must not
-add internal owner or actor identifiers. Successful authorization requires all of the following:
+The token carries the approved company, project and scopes; requests never add company or user
+identifiers. Successful authorization requires all of the following:
 
 1. a valid token for the SpecTestEngine API;
 2. the scope required by the operation;

@@ -1,9 +1,8 @@
 # Browser Flow authoring and visual review
 
-Contract: `1.0.0-alpha.5`. The canonical OpenAPI is authoritative for all five generated clients.
-Browser execution remains a server operation; SDK clients do not install Chromium or run a second
-execution engine. The SDK exposes the curated Flow and visual-review APIs, not live Recorder
-signaling, TURN credentials, queues, worker registry, storage grants or pod management.
+The canonical OpenAPI contract is authoritative for all five generated clients. Browser tests run
+on SpecTestEngine; SDK clients do not install or drive a browser. The SDK covers Flow authoring and
+visual review, not live recording.
 
 ## Author a Browser Flow
 
@@ -92,7 +91,6 @@ queries. Action capabilities are server-authoritative.
 | --- | --- | --- |
 | Use current as new baseline | `useCurrentBrowserVisualAsNewBaseline` | `actionId`, `expectedAssertionRevision` |
 | Exclude area and recompare | `excludeBrowserVisualAreaAndRecompare` | `actionId`, `expectedAssertionRevision`, complete `excludedRegions` |
-| Keep as regression | `keepBrowserVisualAsRegression` | `actionId`, `expectedAssertionRevision` |
 
 Use one UUID `actionId` for one logical request. If transport fails, retry that exact body and ID;
 do not create another logical action. A changed payload is a new user decision. HTTP 409 means the
@@ -102,20 +100,19 @@ HTTP 401/403 requires renewed authorization, not a fabricated successful result.
 Promotion changes the active baseline definition and returns the applied baseline revision.
 Historical comparisons retain their original Expected and Current references. Exclusion review
 creates a linked generation from the same raw captures, without running the browser again. A change
-outside the exclusions still fails. Keep as regression records a decision without changing any
-baseline, threshold or exclusion. For Flow-owned assertions, success requires the authoritative
-Flow definition update; an owner/backend failure must not be treated as applied.
+outside the exclusions still fails. For Flow-owned assertions, an action succeeds only when the
+Flow definition is updated; treat any failure as not applied.
 
 ## Retention and cancellation
 
-Evidence is not permanent for every run. Identical captures share content-addressed storage;
-successful unchanged comparisons can reference retained identical evidence. Review captures remain
-available only within configured retention, and unreferenced expired blobs are garbage-collected.
+Evidence is not permanent for every run. Identical captures are stored once, and successful
+unchanged comparisons can reference retained identical evidence. Review captures remain available
+only within the configured retention; expired evidence that nothing references is deleted.
 Promoted captures are retained while active or historical baseline references exist. Missing PNG
 content or `EVIDENCE_EXPIRED` means the SDK should preserve the available metadata and disable
 evidence-dependent review, not silently run the test again.
 
 An action timeout is bounded at 120000 ms (default 20000 ms). Cancelling a local HTTP request or a
-workflow-helper poll does not itself cancel server-side browser work. Use only a server cancel
-operation explicitly exposed by the chosen public workflow; worker cancellation/lease endpoints
-are internal and are not SDK APIs. Watching or viewing retained evidence does not execute a test.
+workflow-helper poll does not itself cancel server-side browser work. Cancel server-side work
+only through a cancel operation that the chosen workflow exposes. Watching or viewing retained
+evidence does not execute a test.

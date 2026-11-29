@@ -1,11 +1,11 @@
 openapi: 3.0.3
 info:
   title: SpecTestEngine Public API
-  version: 1.0.0-alpha.10
+  version: 1.0.0-alpha.1
   description: |
     The versioned integration contract for creating, running, observing, and exporting
     SpecTestEngine test assets. The API is project-scoped: the bearer token selects the
-    company and active project, and clients must not send internal owner identifiers.
+    company and active project, so requests never carry company or user identifiers.
 
     Execution and assertion results retain the exact strings `----------------PASS-------------------`,
     `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON.
@@ -21,11 +21,11 @@ info:
     credentials, then provide a token only when calling the API. See the SDK authentication guide
     for the complete public procedure.
 
-    This alpha contract covers stable request/response workflows plus the bounded asynchronous
+    This alpha contract covers request/response workflows plus the bounded asynchronous
     lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording,
     MCP tools, and AI conversations are documented separately. Browser visual comparison review is
-    exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain
-    internal implementation details.
+    a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly
+    between versions; only the latest alpha is supported.
   contact:
     name: SpecTestEngine Support
     email: support@ste.software
@@ -39,8 +39,6 @@ externalDocs:
 servers:
   - url: https://app.ste.software
     description: Production
-  - url: http://localhost
-    description: Local Docker gateway
 security:
   - BearerAuth: []
 tags:
@@ -151,31 +149,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetails'
-        default:
-          $ref: '#/components/responses/ErrorResponse'
-  /browser/visual/comparisons/{comparisonId}/keep-as-regression:
-    post:
-      tags: [Browser visual reviews]
-      summary: Keep as regression
-      description: Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-      operationId: keepBrowserVisualAsRegression
-      x-sdk-stability: preview
-      x-idempotent: true
-      parameters:
-        - $ref: '#/components/parameters/BrowserVisualComparisonId'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/BrowserVisualKeepRegressionRequest'
-      responses:
-        '200':
-          description: Comparison marked as a confirmed regression.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/BrowserVisualComparison'
         default:
           $ref: '#/components/responses/ErrorResponse'
   /browser/visual/artifacts/{artifactId}/content:
@@ -1216,22 +1189,6 @@ paths:
         default:
           $ref: '#/components/responses/ErrorResponse'
 
-  /engine/streaming/capabilities:
-    get:
-      tags: [Streaming specifications]
-      summary: Get streaming engine capabilities and enforced limits
-      operationId: getStreamingCapabilities
-      x-sdk-stability: preview
-      x-idempotent: true
-      responses:
-        '200':
-          description: Supported transports, codecs, actions, expected* assertion fields, endpoint schemes, and hard limits.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/StreamingCapabilities'
-        default:
-          $ref: '#/components/responses/ErrorResponse'
   /test/streaming-spec/validate-draft:
     post:
       tags: [Streaming specifications]
@@ -2100,7 +2057,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
       responses:
         '200':
-          description: Summary-shaped page, without nested DSL, binaries or worker authority.
+          description: Summary-shaped page, without nested DSL or binaries.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FlowRecoveryDependencyPage' }
@@ -3905,11 +3862,10 @@ components:
         disabledReason: { type: string, nullable: true }
     BrowserVisualReviewCapabilities:
       type: object
-      required: [useCurrentAsNewBaseline, excludeAreaAndRecompare, keepAsRegression]
+      required: [useCurrentAsNewBaseline, excludeAreaAndRecompare]
       properties:
         useCurrentAsNewBaseline: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
         excludeAreaAndRecompare: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
-        keepAsRegression: { $ref: '#/components/schemas/BrowserVisualReviewCapability' }
     BrowserVisualPromoteBaselineRequest:
       type: object
       required: [actionId, expectedAssertionRevision]
@@ -3941,19 +3897,6 @@ components:
           maxItems: 250
           description: Complete normalized exclusion set for the next assertion revision. Overlaps are valid; rectangles crossing right or bottom edges are clamped to the comparison canvas.
           items: { $ref: '#/components/schemas/BrowserVisualExcludedRegion' }
-    BrowserVisualKeepRegressionRequest:
-      type: object
-      required: [actionId, expectedAssertionRevision]
-      properties:
-        actionId:
-          type: string
-          format: uuid
-          description: Client-generated idempotency key for this review command.
-        expectedAssertionRevision:
-          type: integer
-          format: int64
-          minimum: 1
-          description: Current assertion revision. A stale value is rejected with HTTP 409.
     BrowserVisualComparison:
       type: object
       description: Immutable visual comparison generation. Baseline promotion creates a new baseline revision; it never deletes evidence referenced by older comparisons or snapshots.
@@ -4239,44 +4182,6 @@ components:
         valid: { type: boolean, enum: [true] }
         specType: { type: string, enum: [STREAMING] }
         transport: { $ref: '#/components/schemas/StreamingTransport' }
-    StreamingCapabilities:
-      type: object
-      required: [engine, storage, formats, transports, schemes, codecs, actions, eventAssertionFields, limits]
-      properties:
-        engine: { type: string, enum: [STREAMING] }
-        storage: { type: string }
-        formats:
-          type: array
-          items: { type: string, enum: [JSON, YAML] }
-        transports:
-          type: array
-          items: { $ref: '#/components/schemas/StreamingTransport' }
-        schemes:
-          type: object
-          additionalProperties:
-            type: array
-            items: { type: string }
-        codecs:
-          type: array
-          items: { type: string }
-        actions:
-          type: array
-          items: { type: string }
-        eventAssertionFields:
-          type: array
-          items: { type: string }
-        limits:
-          $ref: '#/components/schemas/StreamingLimits'
-    StreamingLimits:
-      type: object
-      required: [maxDuration, maxIdleTimeout, maxEvents, maxBytes, maxEventBytes, maxConcurrentRunsPerCompany]
-      properties:
-        maxDuration: { type: string, format: duration, example: PT5M }
-        maxIdleTimeout: { type: string, format: duration, example: PT1M }
-        maxEvents: { type: integer, minimum: 1 }
-        maxBytes: { type: integer, format: int64, minimum: 1 }
-        maxEventBytes: { type: integer, format: int64, minimum: 1 }
-        maxConcurrentRunsPerCompany: { type: integer, minimum: 1 }
     StreamingSpecificationSummary:
       type: object
       required: [id, name, specType, transport, endpoint, codec, createdAt, updatedAt]
@@ -4845,12 +4750,39 @@ components:
         storeValues:
           type: object
           maxProperties: 500
+          description: |
+            Values this step stores for later steps. A plain step maps a variable to a path (`"orderId": "$.id"`).
+            A step whose specification has cases names the case explicitly: `"orderId.express": {"path": "$.id", "case": "express delivery"}`.
+            There is no implicit last case. A key the response does not have makes the variable missing: a later step
+            that uses it is not sent and is an Execution error with the reason, and the Flow continues.
           additionalProperties:
-            type: string
+            $ref: '#/components/schemas/FlowStoreValue'
         overrideValues:
           type: object
           maxProperties: 500
+          description: An exact `${name}` keeps the stored value's JSON type; inside text, values are inserted as text.
           additionalProperties: true
+        overrideCases:
+          type: object
+          maxProperties: 500
+          description: |
+            For a step whose specification has cases: the case labels that receive each override. An override without
+            an entry reaches every case. Fields cases cannot change (url, method, query, path; Streaming transport and
+            endpoint) always reach every case.
+          additionalProperties:
+            type: array
+            maxItems: 100
+            items: { type: string, maxLength: 255 }
+    FlowStoreValue:
+      oneOf:
+        - type: string
+          description: A path such as `$.id`, `request.body.email` or `xpath://*[local-name()='id']`.
+        - type: object
+          required: [path, case]
+          additionalProperties: false
+          properties:
+            path: { type: string }
+            case: { type: string, description: The label of the case the value is read from. }
     BrowserActionType:
       type: string
       enum: [NAVIGATE, OPEN_PAGE, SWITCH_PAGE, GO_BACK, GO_FORWARD, REFRESH, CLOSE_PAGE, CLICK, DOUBLE_CLICK, DRAG, SCROLL, FILL, PASTE_ADDRESS_BAR, PRESS, SELECT_OPTION, EXTRACT_TEXT]
@@ -5076,12 +5008,8 @@ components:
           maxItems: 1000
           items:
             $ref: '#/components/schemas/FlowStepInput'
-        globalVariableFallbacks:
-          type: object
-          maxProperties: 500
-          additionalProperties:
-            type: string
-            maxLength: 10000
+        variables:
+          $ref: '#/components/schemas/VariableValues'
         browserSession:
           $ref: '#/components/schemas/BrowserSessionInput'
     Flow:
@@ -5092,7 +5020,7 @@ components:
         flowId: { $ref: '#/components/schemas/UuidV7' }
         name: { type: string }
         description: { type: string, nullable: true }
-        globalVariableFallbacks: { type: object, additionalProperties: { type: string } }
+        variables: { $ref: '#/components/schemas/VariableValues' }
         browserStartUrl: { type: string, nullable: true }
         browserViewportWidth: { type: integer, nullable: true }
         browserViewportHeight: { type: integer, nullable: true }
@@ -5140,8 +5068,9 @@ components:
         expectedNetworkCalls:
           type: array
           items: { $ref: '#/components/schemas/BrowserNetworkExpectation' }
-        storeValues: { type: object, additionalProperties: { type: string } }
+        storeValues: { type: object, additionalProperties: { $ref: '#/components/schemas/FlowStoreValue' } }
         overrideValues: { type: object, additionalProperties: true }
+        overrideCases: { type: object, additionalProperties: { type: array, items: { type: string } } }
     FlowRecoveryDraftInput:
       type: object
       required: [manifestHash, mode, draft, expectedFlowRevision, sourceStepIds, dependencyRevisions, bindings]
@@ -5230,7 +5159,7 @@ components:
       type: object
       required: [bindings]
       properties:
-        definitionJson: { type: string, nullable: true, description: Safe authoring JSON only; no runtime values or worker grants. }
+        definitionJson: { type: string, nullable: true, description: Safe authoring JSON only; no runtime values. }
         bindings: { type: array, maxItems: 1000, items: { $ref: '#/components/schemas/FlowRecoveryBinding' } }
         unavailableReason: { type: string, nullable: true }
     FlowRecoveryDependency:
@@ -5269,7 +5198,7 @@ components:
         flowId: { type: string, format: uuid }
         name: { type: string }
         description: { type: string, nullable: true }
-        globalVariableFallbacks: { type: object, additionalProperties: { type: string } }
+        variables: { $ref: '#/components/schemas/VariableValues' }
         browserStartUrl: { type: string, nullable: true }
         browserViewportWidth: { type: integer, nullable: true }
         browserViewportHeight: { type: integer, nullable: true }
@@ -5461,6 +5390,16 @@ components:
     JsonValue:
       description: A JSON value whose shape depends on the captured test subject and step type.
       nullable: true
+    VariableValues:
+      type: object
+      description: |
+        Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with:
+        `20` is a number and `"20"` a string. A field that is exactly `${name}` receives the value with its type;
+        inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000
+        serialized characters per value. A run never writes values back.
+      maxProperties: 500
+      additionalProperties:
+        $ref: '#/components/schemas/JsonValue'
     RunBatchInput:
       type: object
       required: [name, environment]
@@ -5844,17 +5783,7 @@ components:
           nullable: true
           maxLength: 4000
         variables:
-          type: object
-          maxProperties: 500
-          additionalProperties:
-            type: string
-            maxLength: 10000
-        globalVariableFallbacks:
-          type: object
-          maxProperties: 500
-          additionalProperties:
-            type: string
-            maxLength: 10000
+          $ref: '#/components/schemas/VariableValues'
     RequestWorkspace:
       allOf:
         - $ref: '#/components/schemas/RequestWorkspaceInput'
@@ -6008,10 +5937,7 @@ components:
           additionalProperties: true
         globalVariables:
           type: object
-          additionalProperties:
-            type: string
-        globalVariableFallbacks:
-          type: object
+          description: Run-time text values for existing company global variables; the workflow's Global variables win over them.
           additionalProperties:
             type: string
         draftRequest:
