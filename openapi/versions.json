@@ -3,7 +3,7 @@
   "versions": {
     "1.0.0-alpha.1": {
       "contract": "openapi/versions/1.0.0-alpha.1.yaml",
-      "sha256": "51fd6c5ebd1836e550f83d9da99e886a64b44b2ccde16520f068b53acfa15156",
+      "sha256": "cea3986506d8274d06733f09a76823abcbab923618544fdee978460f969e824a",
       "status": "preview"
     }
   }

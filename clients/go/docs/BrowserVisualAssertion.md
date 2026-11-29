@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **MoveTolerancePx** | Pointer to **NullableFloat64** |  | [optional]
 **Bounds** | Pointer to [**NullableBrowserVisualBounds**](BrowserVisualBounds.md) |  | [optional]
 **ExcludedRegions** | [**[]BrowserVisualExcludedRegion**](BrowserVisualExcludedRegion.md) |  |
+**Elements** | Pointer to [**[]BrowserVisualElement**](BrowserVisualElement.md) |  | [optional]
 
 ## Methods
 
@@ -453,5 +454,40 @@ and a boolean to check if the value has been set.
 SetExcludedRegions sets ExcludedRegions field to given value.
 
 
+### GetElements
+
+`func (o *BrowserVisualAssertion) GetElements() []BrowserVisualElement`
+
+GetElements returns the Elements field if non-nil, zero value otherwise.
+
+### GetElementsOk
+
+`func (o *BrowserVisualAssertion) GetElementsOk() (*[]BrowserVisualElement, bool)`
+
+GetElementsOk returns a tuple with the Elements field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetElements
+
+`func (o *BrowserVisualAssertion) SetElements(v []BrowserVisualElement)`
+
+SetElements sets Elements field to given value.
+
+### HasElements
+
+`func (o *BrowserVisualAssertion) HasElements() bool`
+
+HasElements returns a boolean if a field has been set.
+
+### SetElementsNil
+
+`func (o *BrowserVisualAssertion) SetElementsNil(b bool)`
+
+ SetElementsNil sets the value for Elements to be an explicit nil
+
+### UnsetElements
+`func (o *BrowserVisualAssertion) UnsetElements()`
+
+UnsetElements ensures that no value is present for Elements, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

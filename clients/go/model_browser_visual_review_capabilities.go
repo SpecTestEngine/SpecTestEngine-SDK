@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -24,7 +24,6 @@ var _ MappedNullable = &BrowserVisualReviewCapabilities{}
 type BrowserVisualReviewCapabilities struct {
 	UseCurrentAsNewBaseline BrowserVisualReviewCapability `json:"useCurrentAsNewBaseline"`
 	ExcludeAreaAndRecompare BrowserVisualReviewCapability `json:"excludeAreaAndRecompare"`
-	KeepAsRegression BrowserVisualReviewCapability `json:"keepAsRegression"`
 }
 
 type _BrowserVisualReviewCapabilities BrowserVisualReviewCapabilities
@@ -33,11 +32,10 @@ type _BrowserVisualReviewCapabilities BrowserVisualReviewCapabilities
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewBrowserVisualReviewCapabilities(useCurrentAsNewBaseline BrowserVisualReviewCapability, excludeAreaAndRecompare BrowserVisualReviewCapability, keepAsRegression BrowserVisualReviewCapability) *BrowserVisualReviewCapabilities {
+func NewBrowserVisualReviewCapabilities(useCurrentAsNewBaseline BrowserVisualReviewCapability, excludeAreaAndRecompare BrowserVisualReviewCapability) *BrowserVisualReviewCapabilities {
 	this := BrowserVisualReviewCapabilities{}
 	this.UseCurrentAsNewBaseline = useCurrentAsNewBaseline
 	this.ExcludeAreaAndRecompare = excludeAreaAndRecompare
-	this.KeepAsRegression = keepAsRegression
 	return &this
 }
 
@@ -97,30 +95,6 @@ func (o *BrowserVisualReviewCapabilities) SetExcludeAreaAndRecompare(v BrowserVi
 	o.ExcludeAreaAndRecompare = v
 }
 
-// GetKeepAsRegression returns the KeepAsRegression field value
-func (o *BrowserVisualReviewCapabilities) GetKeepAsRegression() BrowserVisualReviewCapability {
-	if o == nil {
-		var ret BrowserVisualReviewCapability
-		return ret
-	}
-
-	return o.KeepAsRegression
-}
-
-// GetKeepAsRegressionOk returns a tuple with the KeepAsRegression field value
-// and a boolean to check if the value has been set.
-func (o *BrowserVisualReviewCapabilities) GetKeepAsRegressionOk() (*BrowserVisualReviewCapability, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.KeepAsRegression, true
-}
-
-// SetKeepAsRegression sets field value
-func (o *BrowserVisualReviewCapabilities) SetKeepAsRegression(v BrowserVisualReviewCapability) {
-	o.KeepAsRegression = v
-}
-
 func (o BrowserVisualReviewCapabilities) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -133,7 +107,6 @@ func (o BrowserVisualReviewCapabilities) ToMap() (map[string]interface{}, error)
 	toSerialize := map[string]interface{}{}
 	toSerialize["useCurrentAsNewBaseline"] = o.UseCurrentAsNewBaseline
 	toSerialize["excludeAreaAndRecompare"] = o.ExcludeAreaAndRecompare
-	toSerialize["keepAsRegression"] = o.KeepAsRegression
 	return toSerialize, nil
 }
 
@@ -144,7 +117,6 @@ func (o *BrowserVisualReviewCapabilities) UnmarshalJSON(data []byte) (err error)
 	requiredProperties := []string{
 		"useCurrentAsNewBaseline",
 		"excludeAreaAndRecompare",
-		"keepAsRegression",
 	}
 
 	allProperties := make(map[string]interface{})

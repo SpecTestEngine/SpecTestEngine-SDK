@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **FlowId** | **string** |  |
 **Name** | **string** |  |
 **Description** | Pointer to **NullableString** |  | [optional]
-**GlobalVariableFallbacks** | Pointer to **map[string]string** |  | [optional]
+**Variables** | Pointer to **map[string]interface{}** | Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with: &#x60;20&#x60; is a number and &#x60;\&quot;20\&quot;&#x60; a string. A field that is exactly &#x60;${name}&#x60; receives the value with its type; inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000 serialized characters per value. A run never writes values back.  | [optional]
 **BrowserStartUrl** | Pointer to **NullableString** |  | [optional]
 **BrowserViewportWidth** | Pointer to **NullableInt32** |  | [optional]
 **BrowserViewportHeight** | Pointer to **NullableInt32** |  | [optional]
@@ -108,30 +108,30 @@ HasDescription returns a boolean if a field has been set.
 `func (o *FlowRecoveryHistoricalDefinition) UnsetDescription()`
 
 UnsetDescription ensures that no value is present for Description, not even an explicit nil
-### GetGlobalVariableFallbacks
+### GetVariables
 
-`func (o *FlowRecoveryHistoricalDefinition) GetGlobalVariableFallbacks() map[string]string`
+`func (o *FlowRecoveryHistoricalDefinition) GetVariables() map[string]interface{}`
 
-GetGlobalVariableFallbacks returns the GlobalVariableFallbacks field if non-nil, zero value otherwise.
+GetVariables returns the Variables field if non-nil, zero value otherwise.
 
-### GetGlobalVariableFallbacksOk
+### GetVariablesOk
 
-`func (o *FlowRecoveryHistoricalDefinition) GetGlobalVariableFallbacksOk() (*map[string]string, bool)`
+`func (o *FlowRecoveryHistoricalDefinition) GetVariablesOk() (*map[string]interface{}, bool)`
 
-GetGlobalVariableFallbacksOk returns a tuple with the GlobalVariableFallbacks field if it's non-nil, zero value otherwise
+GetVariablesOk returns a tuple with the Variables field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
-### SetGlobalVariableFallbacks
+### SetVariables
 
-`func (o *FlowRecoveryHistoricalDefinition) SetGlobalVariableFallbacks(v map[string]string)`
+`func (o *FlowRecoveryHistoricalDefinition) SetVariables(v map[string]interface{})`
 
-SetGlobalVariableFallbacks sets GlobalVariableFallbacks field to given value.
+SetVariables sets Variables field to given value.
 
-### HasGlobalVariableFallbacks
+### HasVariables
 
-`func (o *FlowRecoveryHistoricalDefinition) HasGlobalVariableFallbacks() bool`
+`func (o *FlowRecoveryHistoricalDefinition) HasVariables() bool`
 
-HasGlobalVariableFallbacks returns a boolean if a field has been set.
+HasVariables returns a boolean if a field has been set.
 
 ### GetBrowserStartUrl
 

@@ -20,6 +20,7 @@ Name | Type | Description | Notes
 **move_tolerance_px** | **float** |  | [optional]
 **bounds** | [**BrowserVisualBounds**](BrowserVisualBounds.md) |  | [optional]
 **excluded_regions** | [**List[BrowserVisualExcludedRegion]**](BrowserVisualExcludedRegion.md) |  |
+**elements** | [**List[BrowserVisualElement]**](BrowserVisualElement.md) |  | [optional]
 
 ## Example
 

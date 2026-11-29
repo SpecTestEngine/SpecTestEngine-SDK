@@ -7,7 +7,6 @@ Method | HTTP request | Description
 [**CancelStreamingSpecificationRun**](StreamingSpecificationsAPI.md#CancelStreamingSpecificationRun) | **Post** /test/streaming-spec/run/history/by-run-id/{runId}/cancel | Cancel an active streaming run
 [**CreateStreamingSpecification**](StreamingSpecificationsAPI.md#CreateStreamingSpecification) | **Post** /test/streaming-spec/create | Create a streaming specification
 [**DeleteStreamingSpecification**](StreamingSpecificationsAPI.md#DeleteStreamingSpecification) | **Delete** /test/streaming-spec/by-id | Delete a streaming specification
-[**GetStreamingCapabilities**](StreamingSpecificationsAPI.md#GetStreamingCapabilities) | **Get** /engine/streaming/capabilities | Get streaming engine capabilities and enforced limits
 [**GetStreamingPreparation**](StreamingSpecificationsAPI.md#GetStreamingPreparation) | **Get** /test/streaming-spec/preparations/by-ref/{ref} | Read eligible STREAMING Prepare request metadata by stable key
 [**GetStreamingSpecification**](StreamingSpecificationsAPI.md#GetStreamingSpecification) | **Get** /test/streaming-spec/by-id | Get a streaming specification
 [**GetStreamingSpecificationRun**](StreamingSpecificationsAPI.md#GetStreamingSpecificationRun) | **Get** /test/streaming-spec/run/history/by-run-id/{runId} | Get streaming run state and bounded semantic evidence
@@ -212,65 +211,6 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**StreamingSpecification**](StreamingSpecification.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
-- **Content-Type**: Not defined
-- **Accept**: application/json
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
-[[Back to Model list]](../README.md#documentation-for-models)
-[[Back to README]](../README.md)
-
-
-## GetStreamingCapabilities
-
-> StreamingCapabilities GetStreamingCapabilities(ctx).Execute()
-
-Get streaming engine capabilities and enforced limits
-
-### Example
-
-```go
-package main
-
-import (
-	"context"
-	"fmt"
-	"os"
-	openapiclient "github.com/SpecTestEngine/SpecTestEngine-SDK/clients/go"
-)
-
-func main() {
-
-	configuration := openapiclient.NewConfiguration()
-	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.StreamingSpecificationsAPI.GetStreamingCapabilities(context.Background()).Execute()
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error when calling `StreamingSpecificationsAPI.GetStreamingCapabilities``: %v\n", err)
-		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
-	}
-	// response from `GetStreamingCapabilities`: StreamingCapabilities
-	fmt.Fprintf(os.Stdout, "Response from `StreamingSpecificationsAPI.GetStreamingCapabilities`: %v\n", resp)
-}
-```
-
-### Path Parameters
-
-This endpoint does not need any parameter.
-
-### Other Parameters
-
-Other parameters are passed through a pointer to a apiGetStreamingCapabilitiesRequest struct via the builder pattern
-
-
-### Return type
-
-[**StreamingCapabilities**](StreamingCapabilities.md)
 
 ### Authorization
 

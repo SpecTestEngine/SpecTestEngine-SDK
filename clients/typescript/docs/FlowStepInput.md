@@ -14,8 +14,9 @@ Name | Type
 `uiMacroId` | string
 `uiMacro` | [BrowserMacroInput](BrowserMacroInput.md)
 `browserAction` | [BrowserActionInput](BrowserActionInput.md)
-`storeValues` | { [key: string]: string; }
+`storeValues` | { [key: string]: any; }
 `overrideValues` | { [key: string]: any; }
+`overrideCases` | { [key: string]: Array&lt;string&gt;; }
 
 ## Example
 
@@ -34,6 +35,7 @@ const example = {
   "browserAction": null,
   "storeValues": null,
   "overrideValues": null,
+  "overrideCases": null,
 } satisfies FlowStepInput
 
 console.log(example)

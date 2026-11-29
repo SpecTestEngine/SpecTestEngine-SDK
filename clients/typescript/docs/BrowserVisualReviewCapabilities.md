@@ -8,7 +8,6 @@ Name | Type
 ------------ | -------------
 `useCurrentAsNewBaseline` | [BrowserVisualReviewCapability](BrowserVisualReviewCapability.md)
 `excludeAreaAndRecompare` | [BrowserVisualReviewCapability](BrowserVisualReviewCapability.md)
-`keepAsRegression` | [BrowserVisualReviewCapability](BrowserVisualReviewCapability.md)
 
 ## Example
 
@@ -19,7 +18,6 @@ import type { BrowserVisualReviewCapabilities } from '@spectestengine/sdk'
 const example = {
   "useCurrentAsNewBaseline": null,
   "excludeAreaAndRecompare": null,
-  "keepAsRegression": null,
 } satisfies BrowserVisualReviewCapabilities
 
 console.log(example)

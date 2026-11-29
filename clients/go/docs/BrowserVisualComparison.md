@@ -29,6 +29,8 @@ Name | Type | Description | Notes
 **ExcludedRegions** | [**[]BrowserVisualExcludedRegion**](BrowserVisualExcludedRegion.md) |  |
 **ChangedExcludedRegionIndexes** | **[]int32** |  |
 **ReviewCapabilities** | [**BrowserVisualReviewCapabilities**](BrowserVisualReviewCapabilities.md) |  |
+**BaselineElements** | Pointer to [**[]BrowserVisualBounds**](BrowserVisualBounds.md) | Element rectangles found on the baseline capture for ELEMENT scope. | [optional]
+**ActualElements** | Pointer to [**[]BrowserVisualBounds**](BrowserVisualBounds.md) | Element rectangles found on the current capture for ELEMENT scope. | [optional]
 
 ## Methods
 
@@ -709,5 +711,75 @@ and a boolean to check if the value has been set.
 SetReviewCapabilities sets ReviewCapabilities field to given value.
 
 
+### GetBaselineElements
+
+`func (o *BrowserVisualComparison) GetBaselineElements() []BrowserVisualBounds`
+
+GetBaselineElements returns the BaselineElements field if non-nil, zero value otherwise.
+
+### GetBaselineElementsOk
+
+`func (o *BrowserVisualComparison) GetBaselineElementsOk() (*[]BrowserVisualBounds, bool)`
+
+GetBaselineElementsOk returns a tuple with the BaselineElements field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBaselineElements
+
+`func (o *BrowserVisualComparison) SetBaselineElements(v []BrowserVisualBounds)`
+
+SetBaselineElements sets BaselineElements field to given value.
+
+### HasBaselineElements
+
+`func (o *BrowserVisualComparison) HasBaselineElements() bool`
+
+HasBaselineElements returns a boolean if a field has been set.
+
+### SetBaselineElementsNil
+
+`func (o *BrowserVisualComparison) SetBaselineElementsNil(b bool)`
+
+ SetBaselineElementsNil sets the value for BaselineElements to be an explicit nil
+
+### UnsetBaselineElements
+`func (o *BrowserVisualComparison) UnsetBaselineElements()`
+
+UnsetBaselineElements ensures that no value is present for BaselineElements, not even an explicit nil
+### GetActualElements
+
+`func (o *BrowserVisualComparison) GetActualElements() []BrowserVisualBounds`
+
+GetActualElements returns the ActualElements field if non-nil, zero value otherwise.
+
+### GetActualElementsOk
+
+`func (o *BrowserVisualComparison) GetActualElementsOk() (*[]BrowserVisualBounds, bool)`
+
+GetActualElementsOk returns a tuple with the ActualElements field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetActualElements
+
+`func (o *BrowserVisualComparison) SetActualElements(v []BrowserVisualBounds)`
+
+SetActualElements sets ActualElements field to given value.
+
+### HasActualElements
+
+`func (o *BrowserVisualComparison) HasActualElements() bool`
+
+HasActualElements returns a boolean if a field has been set.
+
+### SetActualElementsNil
+
+`func (o *BrowserVisualComparison) SetActualElementsNil(b bool)`
+
+ SetActualElementsNil sets the value for ActualElements to be an explicit nil
+
+### UnsetActualElements
+`func (o *BrowserVisualComparison) UnsetActualElements()`
+
+UnsetActualElements ensures that no value is present for ActualElements, not even an explicit nil
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

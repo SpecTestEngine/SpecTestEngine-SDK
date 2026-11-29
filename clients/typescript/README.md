@@ -59,7 +59,6 @@ All URIs are relative to *https://app.ste.software*
 *BrowserVisualReviewsApi* | [**excludeBrowserVisualAreaAndRecompare**](docs/BrowserVisualReviewsApi.md#excludebrowservisualareaandrecompare) | **POST** /browser/visual/comparisons/{comparisonId}/exclude-and-recompare | Exclude area and recompare
 *BrowserVisualReviewsApi* | [**getBrowserVisualArtifactContent**](docs/BrowserVisualReviewsApi.md#getbrowservisualartifactcontent) | **GET** /browser/visual/artifacts/{artifactId}/content | Download Browser visual evidence
 *BrowserVisualReviewsApi* | [**getBrowserVisualComparison**](docs/BrowserVisualReviewsApi.md#getbrowservisualcomparison) | **GET** /browser/visual/comparisons/{comparisonId} | Get a Browser visual comparison
-*BrowserVisualReviewsApi* | [**keepBrowserVisualAsRegression**](docs/BrowserVisualReviewsApi.md#keepbrowservisualasregression) | **POST** /browser/visual/comparisons/{comparisonId}/keep-as-regression | Keep as regression
 *BrowserVisualReviewsApi* | [**useCurrentBrowserVisualAsNewBaseline**](docs/BrowserVisualReviewsApi.md#usecurrentbrowservisualasnewbaseline) | **POST** /browser/visual/comparisons/{comparisonId}/use-current-as-new-baseline | Use current as new baseline
 *CraftsmanApi* | [**cancelCraftsmanRun**](docs/CraftsmanApi.md#cancelcraftsmanrun) | **POST** /sentinel/request-workspaces/runs/{runId}/cancel | Cancel a queued or active Craftsman run
 *CraftsmanApi* | [**createRequestNode**](docs/CraftsmanApi.md#createrequestnode) | **POST** /sentinel/request-workspaces/{workspaceId}/nodes | Add a folder or saved request
@@ -84,7 +83,6 @@ All URIs are relative to *https://app.ste.software*
 *FlowsApi* | [**captureFlowStepAttachmentVisualDiff**](docs/FlowsApi.md#captureflowstepattachmentvisualdiff) | **POST** /test/flow/run/by-id/{flowId}/visual-diff-captures | Create a visual diff from a failed flow-step attachment assertion
 *FlowsApi* | [**copyFlowRecoveryDraft**](docs/FlowsApi.md#copyflowrecoverydraft) | **POST** /test/flow/run/saved/{runId}/recovery/copy | Recover an edited draft as an independent new Flow
 *FlowsApi* | [**createFlow**](docs/FlowsApi.md#createflow) | **POST** /test/flow/create | Create a test flow
-*FlowsApi* | [**createFlowRecovery**](docs/FlowsApi.md#createflowrecovery) | **POST** /test/flow/run/saved/{runId}/recovery | Recover a saved run as a new Flow and new dependency copies
 *FlowsApi* | [**deleteFlow**](docs/FlowsApi.md#deleteflow) | **DELETE** /test/flow/by-id | Delete a test flow
 *FlowsApi* | [**getFlow**](docs/FlowsApi.md#getflow) | **GET** /test/flow/by-id/{flowId} | Get a test flow
 *FlowsApi* | [**getFlowRecoveryCurrentDependency**](docs/FlowsApi.md#getflowrecoverycurrentdependency) | **GET** /test/flow/run/saved/{runId}/recovery/current-dependency | Read one current safe Recovery dependency
@@ -94,11 +92,11 @@ All URIs are relative to *https://app.ste.software*
 *FlowsApi* | [**listFlowRecoveryDependencies**](docs/FlowsApi.md#listflowrecoverydependencies) | **GET** /test/flow/run/saved/{runId}/recovery/dependencies | List historical dependency versions for Flow recovery
 *FlowsApi* | [**listFlowRuns**](docs/FlowsApi.md#listflowruns) | **GET** /test/flow/run/by-flow-id/{flowId}/page | List saved runs for a flow
 *FlowsApi* | [**listFlows**](docs/FlowsApi.md#listflows) | **GET** /test/flow/page | List test flows
-*FlowsApi* | [**previewFlowRecovery**](docs/FlowsApi.md#previewflowrecovery) | **GET** /test/flow/run/saved/{runId}/recovery/preview | Preview an independent Flow recovery from a saved run
 *FlowsApi* | [**restoreFlowRecoveryDraft**](docs/FlowsApi.md#restoreflowrecoverydraft) | **POST** /test/flow/run/saved/{runId}/recovery/restore | Restore an edited historical Flow into the current Flow
 *FlowsApi* | [**reviewFlowRecovery**](docs/FlowsApi.md#reviewflowrecovery) | **GET** /test/flow/run/saved/{runId}/recovery/review | Review Flow Recovery for restore or independent copy
 *FlowsApi* | [**runFlow**](docs/FlowsApi.md#runflow) | **POST** /test/flow/run/by-id/{flowId} | Run a saved flow
 *FlowsApi* | [**runFlowBatch**](docs/FlowsApi.md#runflowbatchoperation) | **POST** /test/flow/run/batch | Run multiple saved flows
+*FlowsApi* | [**runFlowRecoveryDraft**](docs/FlowsApi.md#runflowrecoverydraft) | **POST** /test/flow/run/saved/{runId}/recovery/draft-run | Run an edited Flow Recovery draft without saving it
 *FlowsApi* | [**updateFlow**](docs/FlowsApi.md#updateflow) | **PUT** /test/flow/by-id | Replace a test flow
 *FragmentsApi* | [**compileDraftFragments**](docs/FragmentsApi.md#compiledraftfragments) | **POST** /test/spec/fragment/compile-draft | Compile inline fragment DSL into a specification draft
 *FragmentsApi* | [**compileFragments**](docs/FragmentsApi.md#compilefragments) | **POST** /test/spec/fragment/compile | Compile fragments into a specification draft
@@ -192,7 +190,6 @@ All URIs are relative to *https://app.ste.software*
 *StreamingSpecificationsApi* | [**cancelStreamingSpecificationRun**](docs/StreamingSpecificationsApi.md#cancelstreamingspecificationrun) | **POST** /test/streaming-spec/run/history/by-run-id/{runId}/cancel | Cancel an active streaming run
 *StreamingSpecificationsApi* | [**createStreamingSpecification**](docs/StreamingSpecificationsApi.md#createstreamingspecification) | **POST** /test/streaming-spec/create | Create a streaming specification
 *StreamingSpecificationsApi* | [**deleteStreamingSpecification**](docs/StreamingSpecificationsApi.md#deletestreamingspecification) | **DELETE** /test/streaming-spec/by-id | Delete a streaming specification
-*StreamingSpecificationsApi* | [**getStreamingCapabilities**](docs/StreamingSpecificationsApi.md#getstreamingcapabilities) | **GET** /engine/streaming/capabilities | Get streaming engine capabilities and enforced limits
 *StreamingSpecificationsApi* | [**getStreamingPreparation**](docs/StreamingSpecificationsApi.md#getstreamingpreparation) | **GET** /test/streaming-spec/preparations/by-ref/{ref} | Read eligible STREAMING Prepare request metadata by stable key
 *StreamingSpecificationsApi* | [**getStreamingSpecification**](docs/StreamingSpecificationsApi.md#getstreamingspecification) | **GET** /test/streaming-spec/by-id | Get a streaming specification
 *StreamingSpecificationsApi* | [**getStreamingSpecificationRun**](docs/StreamingSpecificationsApi.md#getstreamingspecificationrun) | **GET** /test/streaming-spec/run/history/by-run-id/{runId} | Get streaming run state and bounded semantic evidence
@@ -250,9 +247,10 @@ All URIs are relative to *https://app.ste.software*
 - [BrowserVisualComparisonSummary](docs/BrowserVisualComparisonSummary.md)
 - [BrowserVisualDecisionStatus](docs/BrowserVisualDecisionStatus.md)
 - [BrowserVisualDiffRegion](docs/BrowserVisualDiffRegion.md)
+- [BrowserVisualElement](docs/BrowserVisualElement.md)
 - [BrowserVisualExcludeAndRecompareRequest](docs/BrowserVisualExcludeAndRecompareRequest.md)
 - [BrowserVisualExcludedRegion](docs/BrowserVisualExcludedRegion.md)
-- [BrowserVisualKeepRegressionRequest](docs/BrowserVisualKeepRegressionRequest.md)
+- [BrowserVisualExclusionPreview](docs/BrowserVisualExclusionPreview.md)
 - [BrowserVisualPromoteBaselineRequest](docs/BrowserVisualPromoteBaselineRequest.md)
 - [BrowserVisualReviewCapabilities](docs/BrowserVisualReviewCapabilities.md)
 - [BrowserVisualReviewCapability](docs/BrowserVisualReviewCapability.md)
@@ -290,7 +288,6 @@ All URIs are relative to *https://app.ste.software*
 - [FlowRecoveryDependencyPage](docs/FlowRecoveryDependencyPage.md)
 - [FlowRecoveryDraftInput](docs/FlowRecoveryDraftInput.md)
 - [FlowRecoveryHistoricalDefinition](docs/FlowRecoveryHistoricalDefinition.md)
-- [FlowRecoveryInput](docs/FlowRecoveryInput.md)
 - [FlowRecoveryOccurrence](docs/FlowRecoveryOccurrence.md)
 - [FlowRecoveryOperation](docs/FlowRecoveryOperation.md)
 - [FlowRecoveryPreview](docs/FlowRecoveryPreview.md)
@@ -374,11 +371,9 @@ All URIs are relative to *https://app.ste.software*
 - [SpecificationRunPage](docs/SpecificationRunPage.md)
 - [SpecificationRunSummary](docs/SpecificationRunSummary.md)
 - [SpecificationSummary](docs/SpecificationSummary.md)
-- [StreamingCapabilities](docs/StreamingCapabilities.md)
 - [StreamingDefinition](docs/StreamingDefinition.md)
 - [StreamingDefinitionStream](docs/StreamingDefinitionStream.md)
 - [StreamingDraftValidation](docs/StreamingDraftValidation.md)
-- [StreamingLimits](docs/StreamingLimits.md)
 - [StreamingRun](docs/StreamingRun.md)
 - [StreamingRunAccepted](docs/StreamingRunAccepted.md)
 - [StreamingRunOutcome](docs/StreamingRunOutcome.md)
@@ -406,7 +401,7 @@ This TypeScript SDK client supports the [Fetch API](https://fetch.spec.whatwg.or
 and is automatically generated by the
 [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `1.0.0-alpha.10`
+- API version: `1.0.0-alpha.1`
 - Package version: `0.1.0`
 - Generator version: `7.22.0`
 - Build package: `org.openapitools.codegen.languages.TypeScriptFetchClientCodegen`

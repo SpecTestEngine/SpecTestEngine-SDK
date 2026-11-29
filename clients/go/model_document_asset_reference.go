@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -20,7 +20,7 @@ import (
 // checks if the DocumentAssetReference type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &DocumentAssetReference{}
 
-// DocumentAssetReference struct for DocumentAssetReference
+// DocumentAssetReference A stored request file. Reuse the reference returned by the upload unchanged; the server finds the file from its asset id and rejects any field not listed here.
 type DocumentAssetReference struct {
 	// A UUIDv7 identifier. Treat identifiers as opaque values.
 	AssetId string `json:"assetId"`
@@ -28,7 +28,6 @@ type DocumentAssetReference struct {
 	ContentType string `json:"contentType"`
 	SizeBytes int64 `json:"sizeBytes"`
 	Sha256 string `json:"sha256" validate:"regexp=^[a-f0-9]{64}$"`
-	ObjectKey string `json:"objectKey"`
 	FieldName string `json:"fieldName"`
 	ContentId NullableString `json:"contentId,omitempty"`
 }
@@ -39,14 +38,13 @@ type _DocumentAssetReference DocumentAssetReference
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDocumentAssetReference(assetId string, fileName string, contentType string, sizeBytes int64, sha256 string, objectKey string, fieldName string) *DocumentAssetReference {
+func NewDocumentAssetReference(assetId string, fileName string, contentType string, sizeBytes int64, sha256 string, fieldName string) *DocumentAssetReference {
 	this := DocumentAssetReference{}
 	this.AssetId = assetId
 	this.FileName = fileName
 	this.ContentType = contentType
 	this.SizeBytes = sizeBytes
 	this.Sha256 = sha256
-	this.ObjectKey = objectKey
 	this.FieldName = fieldName
 	return &this
 }
@@ -179,30 +177,6 @@ func (o *DocumentAssetReference) SetSha256(v string) {
 	o.Sha256 = v
 }
 
-// GetObjectKey returns the ObjectKey field value
-func (o *DocumentAssetReference) GetObjectKey() string {
-	if o == nil {
-		var ret string
-		return ret
-	}
-
-	return o.ObjectKey
-}
-
-// GetObjectKeyOk returns a tuple with the ObjectKey field value
-// and a boolean to check if the value has been set.
-func (o *DocumentAssetReference) GetObjectKeyOk() (*string, bool) {
-	if o == nil {
-		return nil, false
-	}
-	return &o.ObjectKey, true
-}
-
-// SetObjectKey sets field value
-func (o *DocumentAssetReference) SetObjectKey(v string) {
-	o.ObjectKey = v
-}
-
 // GetFieldName returns the FieldName field value
 func (o *DocumentAssetReference) GetFieldName() string {
 	if o == nil {
@@ -284,7 +258,6 @@ func (o DocumentAssetReference) ToMap() (map[string]interface{}, error) {
 	toSerialize["contentType"] = o.ContentType
 	toSerialize["sizeBytes"] = o.SizeBytes
 	toSerialize["sha256"] = o.Sha256
-	toSerialize["objectKey"] = o.ObjectKey
 	toSerialize["fieldName"] = o.FieldName
 	if o.ContentId.IsSet() {
 		toSerialize["contentId"] = o.ContentId.Get()
@@ -302,7 +275,6 @@ func (o *DocumentAssetReference) UnmarshalJSON(data []byte) (err error) {
 		"contentType",
 		"sizeBytes",
 		"sha256",
-		"objectKey",
 		"fieldName",
 	}
 

@@ -28,6 +28,8 @@ Name | Type
 `rootComparisonId` | string
 `excludedRegions` | [Array&lt;BrowserVisualExcludedRegion&gt;](BrowserVisualExcludedRegion.md)
 `changedExcludedRegionIndexes` | Array&lt;number&gt;
+`baselineElements` | [Array&lt;BrowserVisualBounds&gt;](BrowserVisualBounds.md)
+`actualElements` | [Array&lt;BrowserVisualBounds&gt;](BrowserVisualBounds.md)
 
 ## Example
 
@@ -57,6 +59,8 @@ const example = {
   "rootComparisonId": null,
   "excludedRegions": null,
   "changedExcludedRegionIndexes": null,
+  "baselineElements": null,
+  "actualElements": null,
 } satisfies BrowserVisualComparisonSummary
 
 console.log(example)

@@ -21,6 +21,7 @@ Name | Type
 `moveTolerancePx` | number
 `bounds` | [BrowserVisualBounds](BrowserVisualBounds.md)
 `excludedRegions` | [Array&lt;BrowserVisualExcludedRegion&gt;](BrowserVisualExcludedRegion.md)
+`elements` | [Array&lt;BrowserVisualElement&gt;](BrowserVisualElement.md)
 
 ## Example
 
@@ -43,6 +44,7 @@ const example = {
   "moveTolerancePx": null,
   "bounds": null,
   "excludedRegions": null,
+  "elements": null,
 } satisfies BrowserVisualAssertion
 
 console.log(example)

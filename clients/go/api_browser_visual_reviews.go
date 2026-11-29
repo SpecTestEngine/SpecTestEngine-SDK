@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -27,7 +27,7 @@ type BrowserVisualReviewsAPI interface {
 	/*
 	ExcludeBrowserVisualAreaAndRecompare Exclude area and recompare
 
-	Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+	Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param comparisonId Identifier of an immutable Browser visual comparison generation.
@@ -36,8 +36,8 @@ type BrowserVisualReviewsAPI interface {
 	ExcludeBrowserVisualAreaAndRecompare(ctx context.Context, comparisonId string) ApiExcludeBrowserVisualAreaAndRecompareRequest
 
 	// ExcludeBrowserVisualAreaAndRecompareExecute executes the request
-	//  @return BrowserVisualComparison
-	ExcludeBrowserVisualAreaAndRecompareExecute(r ApiExcludeBrowserVisualAreaAndRecompareRequest) (*BrowserVisualComparison, *http.Response, error)
+	//  @return BrowserVisualExclusionPreview
+	ExcludeBrowserVisualAreaAndRecompareExecute(r ApiExcludeBrowserVisualAreaAndRecompareRequest) (*BrowserVisualExclusionPreview, *http.Response, error)
 
 	/*
 	GetBrowserVisualArtifactContent Download Browser visual evidence
@@ -70,21 +70,6 @@ type BrowserVisualReviewsAPI interface {
 	GetBrowserVisualComparisonExecute(r ApiGetBrowserVisualComparisonRequest) (*BrowserVisualComparison, *http.Response, error)
 
 	/*
-	KeepBrowserVisualAsRegression Keep as regression
-
-	Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param comparisonId Identifier of an immutable Browser visual comparison generation.
-	@return ApiKeepBrowserVisualAsRegressionRequest
-	*/
-	KeepBrowserVisualAsRegression(ctx context.Context, comparisonId string) ApiKeepBrowserVisualAsRegressionRequest
-
-	// KeepBrowserVisualAsRegressionExecute executes the request
-	//  @return BrowserVisualComparison
-	KeepBrowserVisualAsRegressionExecute(r ApiKeepBrowserVisualAsRegressionRequest) (*BrowserVisualComparison, *http.Response, error)
-
-	/*
 	UseCurrentBrowserVisualAsNewBaseline Use current as new baseline
 
 	Creates and activates a new immutable baseline revision. Historical comparison and baseline evidence remains addressable by Snapshot Timeline.
@@ -115,14 +100,14 @@ func (r ApiExcludeBrowserVisualAreaAndRecompareRequest) BrowserVisualExcludeAndR
 	return r
 }
 
-func (r ApiExcludeBrowserVisualAreaAndRecompareRequest) Execute() (*BrowserVisualComparison, *http.Response, error) {
+func (r ApiExcludeBrowserVisualAreaAndRecompareRequest) Execute() (*BrowserVisualExclusionPreview, *http.Response, error) {
 	return r.ApiService.ExcludeBrowserVisualAreaAndRecompareExecute(r)
 }
 
 /*
 ExcludeBrowserVisualAreaAndRecompare Exclude area and recompare
 
-Saves normalized exclusion masks in a new assertion revision and creates a child comparison generation with the existing Browser comparator.
+Previews the comparison with a proposed exclusion set, using the retained captures. Nothing is saved; promote the baseline with the same exclusions to keep them.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param comparisonId Identifier of an immutable Browser visual comparison generation.
@@ -137,13 +122,13 @@ func (a *BrowserVisualReviewsAPIService) ExcludeBrowserVisualAreaAndRecompare(ct
 }
 
 // Execute executes the request
-//  @return BrowserVisualComparison
-func (a *BrowserVisualReviewsAPIService) ExcludeBrowserVisualAreaAndRecompareExecute(r ApiExcludeBrowserVisualAreaAndRecompareRequest) (*BrowserVisualComparison, *http.Response, error) {
+//  @return BrowserVisualExclusionPreview
+func (a *BrowserVisualReviewsAPIService) ExcludeBrowserVisualAreaAndRecompareExecute(r ApiExcludeBrowserVisualAreaAndRecompareRequest) (*BrowserVisualExclusionPreview, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *BrowserVisualComparison
+		localVarReturnValue  *BrowserVisualExclusionPreview
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "BrowserVisualReviewsAPIService.ExcludeBrowserVisualAreaAndRecompare")
@@ -424,128 +409,6 @@ func (a *BrowserVisualReviewsAPIService) GetBrowserVisualComparisonExecute(r Api
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-			var v ProblemDetails
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-type ApiKeepBrowserVisualAsRegressionRequest struct {
-	ctx context.Context
-	ApiService BrowserVisualReviewsAPI
-	comparisonId string
-	browserVisualKeepRegressionRequest *BrowserVisualKeepRegressionRequest
-}
-
-func (r ApiKeepBrowserVisualAsRegressionRequest) BrowserVisualKeepRegressionRequest(browserVisualKeepRegressionRequest BrowserVisualKeepRegressionRequest) ApiKeepBrowserVisualAsRegressionRequest {
-	r.browserVisualKeepRegressionRequest = &browserVisualKeepRegressionRequest
-	return r
-}
-
-func (r ApiKeepBrowserVisualAsRegressionRequest) Execute() (*BrowserVisualComparison, *http.Response, error) {
-	return r.ApiService.KeepBrowserVisualAsRegressionExecute(r)
-}
-
-/*
-KeepBrowserVisualAsRegression Keep as regression
-
-Confirms the mismatch as a regression without changing the active baseline or assertion exclusions.
-
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param comparisonId Identifier of an immutable Browser visual comparison generation.
- @return ApiKeepBrowserVisualAsRegressionRequest
-*/
-func (a *BrowserVisualReviewsAPIService) KeepBrowserVisualAsRegression(ctx context.Context, comparisonId string) ApiKeepBrowserVisualAsRegressionRequest {
-	return ApiKeepBrowserVisualAsRegressionRequest{
-		ApiService: a,
-		ctx: ctx,
-		comparisonId: comparisonId,
-	}
-}
-
-// Execute executes the request
-//  @return BrowserVisualComparison
-func (a *BrowserVisualReviewsAPIService) KeepBrowserVisualAsRegressionExecute(r ApiKeepBrowserVisualAsRegressionRequest) (*BrowserVisualComparison, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodPost
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *BrowserVisualComparison
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "BrowserVisualReviewsAPIService.KeepBrowserVisualAsRegression")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/browser/visual/comparisons/{comparisonId}/keep-as-regression"
-	localVarPath = strings.Replace(localVarPath, "{"+"comparisonId"+"}", url.PathEscape(parameterValueToString(r.comparisonId, "comparisonId")), -1)
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-	if r.browserVisualKeepRegressionRequest == nil {
-		return localVarReturnValue, nil, reportError("browserVisualKeepRegressionRequest is required and must be specified")
-	}
-
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{"application/json"}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	// body params
-	localVarPostBody = r.browserVisualKeepRegressionRequest
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

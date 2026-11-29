@@ -1,6 +1,7 @@
 
 # DocumentAssetReference
 
+A stored request file. Reuse the reference returned by the upload unchanged; the server finds the file from its asset id and rejects any field not listed here.
 
 ## Properties
 
@@ -11,7 +12,6 @@ Name | Type
 `contentType` | string
 `sizeBytes` | number
 `sha256` | string
-`objectKey` | string
 `fieldName` | string
 `contentId` | string
 
@@ -27,7 +27,6 @@ const example = {
   "contentType": null,
   "sizeBytes": null,
   "sha256": null,
-  "objectKey": null,
   "fieldName": null,
   "contentId": null,
 } satisfies DocumentAssetReference

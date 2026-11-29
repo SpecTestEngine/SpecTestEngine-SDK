@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -18,7 +18,7 @@ import (
 // checks if the BrowserVisualAssertionInput type satisfies the MappedNullable interface at compile time
 var _ MappedNullable = &BrowserVisualAssertionInput{}
 
-// BrowserVisualAssertionInput Saved visual assertion. The existing Java comparator and thresholds are unchanged. Baseline images are raw captures, never WebRTC video frames. Omitted exclusions mean an empty list.
+// BrowserVisualAssertionInput Saved visual assertion. Baseline images are raw page captures. Omitted exclusions mean an empty list. Supply either an inline baseline (`baselineScreenshotBase64`, optional `baselineSemanticJson`) or both `baselineArtifactId` and `baselineRevisionId` of a stored baseline.
 type BrowserVisualAssertionInput struct {
 	Enabled *bool `json:"enabled,omitempty"`
 	Name *string `json:"name,omitempty"`
@@ -34,6 +34,10 @@ type BrowserVisualAssertionInput struct {
 	// Raw baseline capture supplied during authoring; omitted from saved definition reads.
 	BaselineScreenshotBase64 *string `json:"baselineScreenshotBase64,omitempty"`
 	BaselineSemanticJson *string `json:"baselineSemanticJson,omitempty"`
+	BaselineArtifactId NullableString `json:"baselineArtifactId,omitempty"`
+	BaselineRevisionId NullableString `json:"baselineRevisionId,omitempty"`
+	// Required for ELEMENT scope, 1 to 12 items. Elements in the same frame cannot share a selector or contain one another.
+	Elements []BrowserVisualElement `json:"elements,omitempty"`
 }
 
 // NewBrowserVisualAssertionInput instantiates a new BrowserVisualAssertionInput object
@@ -479,6 +483,122 @@ func (o *BrowserVisualAssertionInput) SetBaselineSemanticJson(v string) {
 	o.BaselineSemanticJson = &v
 }
 
+// GetBaselineArtifactId returns the BaselineArtifactId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BrowserVisualAssertionInput) GetBaselineArtifactId() string {
+	if o == nil || IsNil(o.BaselineArtifactId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.BaselineArtifactId.Get()
+}
+
+// GetBaselineArtifactIdOk returns a tuple with the BaselineArtifactId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BrowserVisualAssertionInput) GetBaselineArtifactIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.BaselineArtifactId.Get(), o.BaselineArtifactId.IsSet()
+}
+
+// HasBaselineArtifactId returns a boolean if a field has been set.
+func (o *BrowserVisualAssertionInput) HasBaselineArtifactId() bool {
+	if o != nil && o.BaselineArtifactId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetBaselineArtifactId gets a reference to the given NullableString and assigns it to the BaselineArtifactId field.
+func (o *BrowserVisualAssertionInput) SetBaselineArtifactId(v string) {
+	o.BaselineArtifactId.Set(&v)
+}
+// SetBaselineArtifactIdNil sets the value for BaselineArtifactId to be an explicit nil
+func (o *BrowserVisualAssertionInput) SetBaselineArtifactIdNil() {
+	o.BaselineArtifactId.Set(nil)
+}
+
+// UnsetBaselineArtifactId ensures that no value is present for BaselineArtifactId, not even an explicit nil
+func (o *BrowserVisualAssertionInput) UnsetBaselineArtifactId() {
+	o.BaselineArtifactId.Unset()
+}
+
+// GetBaselineRevisionId returns the BaselineRevisionId field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *BrowserVisualAssertionInput) GetBaselineRevisionId() string {
+	if o == nil || IsNil(o.BaselineRevisionId.Get()) {
+		var ret string
+		return ret
+	}
+	return *o.BaselineRevisionId.Get()
+}
+
+// GetBaselineRevisionIdOk returns a tuple with the BaselineRevisionId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *BrowserVisualAssertionInput) GetBaselineRevisionIdOk() (*string, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.BaselineRevisionId.Get(), o.BaselineRevisionId.IsSet()
+}
+
+// HasBaselineRevisionId returns a boolean if a field has been set.
+func (o *BrowserVisualAssertionInput) HasBaselineRevisionId() bool {
+	if o != nil && o.BaselineRevisionId.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetBaselineRevisionId gets a reference to the given NullableString and assigns it to the BaselineRevisionId field.
+func (o *BrowserVisualAssertionInput) SetBaselineRevisionId(v string) {
+	o.BaselineRevisionId.Set(&v)
+}
+// SetBaselineRevisionIdNil sets the value for BaselineRevisionId to be an explicit nil
+func (o *BrowserVisualAssertionInput) SetBaselineRevisionIdNil() {
+	o.BaselineRevisionId.Set(nil)
+}
+
+// UnsetBaselineRevisionId ensures that no value is present for BaselineRevisionId, not even an explicit nil
+func (o *BrowserVisualAssertionInput) UnsetBaselineRevisionId() {
+	o.BaselineRevisionId.Unset()
+}
+
+// GetElements returns the Elements field value if set, zero value otherwise.
+func (o *BrowserVisualAssertionInput) GetElements() []BrowserVisualElement {
+	if o == nil || IsNil(o.Elements) {
+		var ret []BrowserVisualElement
+		return ret
+	}
+	return o.Elements
+}
+
+// GetElementsOk returns a tuple with the Elements field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BrowserVisualAssertionInput) GetElementsOk() ([]BrowserVisualElement, bool) {
+	if o == nil || IsNil(o.Elements) {
+		return nil, false
+	}
+	return o.Elements, true
+}
+
+// HasElements returns a boolean if a field has been set.
+func (o *BrowserVisualAssertionInput) HasElements() bool {
+	if o != nil && !IsNil(o.Elements) {
+		return true
+	}
+
+	return false
+}
+
+// SetElements gets a reference to the given []BrowserVisualElement and assigns it to the Elements field.
+func (o *BrowserVisualAssertionInput) SetElements(v []BrowserVisualElement) {
+	o.Elements = v
+}
+
 func (o BrowserVisualAssertionInput) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -527,6 +647,15 @@ func (o BrowserVisualAssertionInput) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.BaselineSemanticJson) {
 		toSerialize["baselineSemanticJson"] = o.BaselineSemanticJson
+	}
+	if o.BaselineArtifactId.IsSet() {
+		toSerialize["baselineArtifactId"] = o.BaselineArtifactId.Get()
+	}
+	if o.BaselineRevisionId.IsSet() {
+		toSerialize["baselineRevisionId"] = o.BaselineRevisionId.Get()
+	}
+	if !IsNil(o.Elements) {
+		toSerialize["elements"] = o.Elements
 	}
 	return toSerialize, nil
 }

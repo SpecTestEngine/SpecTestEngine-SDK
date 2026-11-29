@@ -8,8 +8,7 @@ Name | Type
 ------------ | -------------
 `name` | string
 `description` | string
-`variables` | { [key: string]: string; }
-`globalVariableFallbacks` | { [key: string]: string; }
+`variables` | { [key: string]: any; }
 `id` | string
 `nodes` | [Array&lt;RequestNode&gt;](RequestNode.md)
 `createdAt` | Date
@@ -25,7 +24,6 @@ const example = {
   "name": null,
   "description": null,
   "variables": null,
-  "globalVariableFallbacks": null,
   "id": 0197f0ab-42e7-7a31-8a9c-591a8ee54c12,
   "nodes": null,
   "createdAt": null,

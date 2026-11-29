@@ -1,9 +1,9 @@
 /*
 SpecTestEngine Public API
 
-The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, and clients must not send internal owner identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers stable request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is exposed as a bounded preview workflow; live WebRTC transport and worker coordination remain internal implementation details.
+The versioned integration contract for creating, running, observing, and exporting SpecTestEngine test assets. The API is project-scoped: the bearer token selects the company and active project, so requests never carry company or user identifiers.  Execution and assertion results retain the exact strings `----------------PASS-------------------`, `----------------FAIL-------------------`, and `---------------ERROR-------------------` in raw JSON. Product UI renders these as Passed, Failed, and Execution error. Target response fields and lifecycle states (such as QUEUED, RUNNING, CANCELLED) retain their own values.  Every operation requires a short-lived OAuth 2.0 bearer access token. Interactive integrations use Authorization Code with PKCE; CI and server-to-server integrations use Client Credentials. A SpecTestEngine company administrator registers the integration and approves capabilities through the Integration Builder. The builder offers only capabilities included in the company's subscription and maps the selection to token scopes. A valid token cannot enable a capability outside the current subscription. Generate or browse an SDK without credentials, then provide a token only when calling the API. See the SDK authentication guide for the complete public procedure.  This alpha contract covers request/response workflows plus the bounded asynchronous lifecycle for WebSocket/WSS, SSE, gRPC Streaming, and MQTT tests. Interactive browser recording, MCP tools, and AI conversations are documented separately. Browser visual comparison review is a preview workflow over saved comparison evidence. Alpha contracts can change incompatibly between versions; only the latest alpha is supported.
 
-API version: 1.0.0-alpha.10
+API version: 1.0.0-alpha.1
 Contact: support@ste.software
 */
 
@@ -50,8 +50,9 @@ type FlowStep struct {
 	ExpectedNetworkPolicy NullableString `json:"expectedNetworkPolicy,omitempty"`
 	VisualAssertion NullableBrowserVisualAssertion `json:"visualAssertion,omitempty"`
 	ExpectedNetworkCalls []BrowserNetworkExpectation `json:"expectedNetworkCalls,omitempty"`
-	StoreValues *map[string]string `json:"storeValues,omitempty"`
+	StoreValues map[string]interface{} `json:"storeValues,omitempty"`
 	OverrideValues map[string]interface{} `json:"overrideValues,omitempty"`
+	OverrideCases *map[string][]string `json:"overrideCases,omitempty"`
 }
 
 type _FlowStep FlowStep
@@ -1127,19 +1128,19 @@ func (o *FlowStep) SetExpectedNetworkCalls(v []BrowserNetworkExpectation) {
 }
 
 // GetStoreValues returns the StoreValues field value if set, zero value otherwise.
-func (o *FlowStep) GetStoreValues() map[string]string {
+func (o *FlowStep) GetStoreValues() map[string]interface{} {
 	if o == nil || IsNil(o.StoreValues) {
-		var ret map[string]string
+		var ret map[string]interface{}
 		return ret
 	}
-	return *o.StoreValues
+	return o.StoreValues
 }
 
 // GetStoreValuesOk returns a tuple with the StoreValues field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *FlowStep) GetStoreValuesOk() (*map[string]string, bool) {
+func (o *FlowStep) GetStoreValuesOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.StoreValues) {
-		return nil, false
+		return map[string]interface{}{}, false
 	}
 	return o.StoreValues, true
 }
@@ -1153,9 +1154,9 @@ func (o *FlowStep) HasStoreValues() bool {
 	return false
 }
 
-// SetStoreValues gets a reference to the given map[string]string and assigns it to the StoreValues field.
-func (o *FlowStep) SetStoreValues(v map[string]string) {
-	o.StoreValues = &v
+// SetStoreValues gets a reference to the given map[string]interface{} and assigns it to the StoreValues field.
+func (o *FlowStep) SetStoreValues(v map[string]interface{}) {
+	o.StoreValues = v
 }
 
 // GetOverrideValues returns the OverrideValues field value if set, zero value otherwise.
@@ -1188,6 +1189,38 @@ func (o *FlowStep) HasOverrideValues() bool {
 // SetOverrideValues gets a reference to the given map[string]interface{} and assigns it to the OverrideValues field.
 func (o *FlowStep) SetOverrideValues(v map[string]interface{}) {
 	o.OverrideValues = v
+}
+
+// GetOverrideCases returns the OverrideCases field value if set, zero value otherwise.
+func (o *FlowStep) GetOverrideCases() map[string][]string {
+	if o == nil || IsNil(o.OverrideCases) {
+		var ret map[string][]string
+		return ret
+	}
+	return *o.OverrideCases
+}
+
+// GetOverrideCasesOk returns a tuple with the OverrideCases field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *FlowStep) GetOverrideCasesOk() (*map[string][]string, bool) {
+	if o == nil || IsNil(o.OverrideCases) {
+		return nil, false
+	}
+	return o.OverrideCases, true
+}
+
+// HasOverrideCases returns a boolean if a field has been set.
+func (o *FlowStep) HasOverrideCases() bool {
+	if o != nil && !IsNil(o.OverrideCases) {
+		return true
+	}
+
+	return false
+}
+
+// SetOverrideCases gets a reference to the given map[string][]string and assigns it to the OverrideCases field.
+func (o *FlowStep) SetOverrideCases(v map[string][]string) {
+	o.OverrideCases = &v
 }
 
 func (o FlowStep) MarshalJSON() ([]byte, error) {
@@ -1280,6 +1313,9 @@ func (o FlowStep) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.OverrideValues) {
 		toSerialize["overrideValues"] = o.OverrideValues
+	}
+	if !IsNil(o.OverrideCases) {
+		toSerialize["overrideCases"] = o.OverrideCases
 	}
 	return toSerialize, nil
 }

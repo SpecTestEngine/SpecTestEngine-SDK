@@ -32,6 +32,8 @@ Name | Type
 `excludedRegions` | [Array&lt;BrowserVisualExcludedRegion&gt;](BrowserVisualExcludedRegion.md)
 `changedExcludedRegionIndexes` | Set&lt;number&gt;
 `reviewCapabilities` | [BrowserVisualReviewCapabilities](BrowserVisualReviewCapabilities.md)
+`baselineElements` | [Array&lt;BrowserVisualBounds&gt;](BrowserVisualBounds.md)
+`actualElements` | [Array&lt;BrowserVisualBounds&gt;](BrowserVisualBounds.md)
 
 ## Example
 
@@ -65,6 +67,8 @@ const example = {
   "excludedRegions": null,
   "changedExcludedRegionIndexes": null,
   "reviewCapabilities": null,
+  "baselineElements": null,
+  "actualElements": null,
 } satisfies BrowserVisualComparison
 
 console.log(example)

@@ -1,7 +1,7 @@
 
 # BrowserVisualScopeType
 
-PAGE compares the page canvas, ELEMENT the selected element canvas, and REGION a page crop selected by normalized bounds.
+PAGE compares the page canvas. ELEMENT compares the selected elements listed in `elements`.
 
 ## Properties
 

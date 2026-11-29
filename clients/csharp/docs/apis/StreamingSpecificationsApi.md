@@ -7,7 +7,6 @@ All URIs are relative to *https://app.ste.software*
 | [**CancelStreamingSpecificationRun**](StreamingSpecificationsApi.md#cancelstreamingspecificationrun) | **POST** /test/streaming-spec/run/history/by-run-id/{runId}/cancel | Cancel an active streaming run |
 | [**CreateStreamingSpecification**](StreamingSpecificationsApi.md#createstreamingspecification) | **POST** /test/streaming-spec/create | Create a streaming specification |
 | [**DeleteStreamingSpecification**](StreamingSpecificationsApi.md#deletestreamingspecification) | **DELETE** /test/streaming-spec/by-id | Delete a streaming specification |
-| [**GetStreamingCapabilities**](StreamingSpecificationsApi.md#getstreamingcapabilities) | **GET** /engine/streaming/capabilities | Get streaming engine capabilities and enforced limits |
 | [**GetStreamingPreparation**](StreamingSpecificationsApi.md#getstreamingpreparation) | **GET** /test/streaming-spec/preparations/by-ref/{ref} | Read eligible STREAMING Prepare request metadata by stable key |
 | [**GetStreamingSpecification**](StreamingSpecificationsApi.md#getstreamingspecification) | **GET** /test/streaming-spec/by-id | Get a streaming specification |
 | [**GetStreamingSpecificationRun**](StreamingSpecificationsApi.md#getstreamingspecificationrun) | **GET** /test/streaming-spec/run/history/by-run-id/{runId} | Get streaming run state and bounded semantic evidence |
@@ -127,37 +126,6 @@ Delete a streaming specification
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | The deleted streaming specification. Existing run evidence remains detached and readable. |  -  |
-| **0** | The request failed. |  -  |
-
-[[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)
-
-<a id="getstreamingcapabilities"></a>
-# **GetStreamingCapabilities**
-> StreamingCapabilities GetStreamingCapabilities ()
-
-Get streaming engine capabilities and enforced limits
-
-
-### Parameters
-This endpoint does not need any parameter.
-### Return type
-
-[**StreamingCapabilities**](StreamingCapabilities.md)
-
-### Authorization
-
-[BearerAuth](../README.md#BearerAuth)
-
-### HTTP request headers
-
- - **Content-Type**: Not defined
- - **Accept**: application/json
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-| **200** | Supported transports, codecs, actions, expected* assertion fields, endpoint schemes, and hard limits. |  -  |
 | **0** | The request failed. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to Model list]](../../README.md#documentation-for-models) [[Back to README]](../../README.md)

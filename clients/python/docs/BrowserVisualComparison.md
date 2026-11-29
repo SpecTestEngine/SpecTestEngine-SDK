@@ -31,6 +31,8 @@ Name | Type | Description | Notes
 **excluded_regions** | [**List[BrowserVisualExcludedRegion]**](BrowserVisualExcludedRegion.md) |  |
 **changed_excluded_region_indexes** | **List[int]** |  |
 **review_capabilities** | [**BrowserVisualReviewCapabilities**](BrowserVisualReviewCapabilities.md) |  |
+**baseline_elements** | [**List[BrowserVisualBounds]**](BrowserVisualBounds.md) | Element rectangles found on the baseline capture for ELEMENT scope. | [optional]
+**actual_elements** | [**List[BrowserVisualBounds]**](BrowserVisualBounds.md) | Element rectangles found on the current capture for ELEMENT scope. | [optional]
 
 ## Example
 

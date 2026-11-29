@@ -31,7 +31,8 @@ Name | Type | Description | Notes
 **ExpectedNetworkPolicy** | **string** |  | [optional]
 **VisualAssertion** | [**BrowserVisualAssertion**](BrowserVisualAssertion.md) |  | [optional]
 **ExpectedNetworkCalls** | [**List&lt;BrowserNetworkExpectation&gt;**](BrowserNetworkExpectation.md) |  | [optional]
-**StoreValues** | **Dictionary&lt;string, string&gt;** |  | [optional]
+**StoreValues** | **Dictionary&lt;string, Object&gt;** |  | [optional]
 **OverrideValues** | **Dictionary&lt;string, Object&gt;** |  | [optional]
+**OverrideCases** | **Dictionary&lt;string, List&lt;string&gt;&gt;** |  | [optional]
 
 [[Back to Model list]](../../README.md#documentation-for-models) [[Back to API list]](../../README.md#documentation-for-api-endpoints) [[Back to README]](../../README.md)

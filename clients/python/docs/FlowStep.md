@@ -32,8 +32,9 @@ Name | Type | Description | Notes
 **expected_network_policy** | **str** |  | [optional]
 **visual_assertion** | [**BrowserVisualAssertion**](BrowserVisualAssertion.md) |  | [optional]
 **expected_network_calls** | [**List[BrowserNetworkExpectation]**](BrowserNetworkExpectation.md) |  | [optional]
-**store_values** | **Dict[str, str]** |  | [optional]
+**store_values** | **Dict[str, object]** |  | [optional]
 **override_values** | **Dict[str, object]** |  | [optional]
+**override_cases** | **Dict[str, List[str]]** |  | [optional]
 
 ## Example
 

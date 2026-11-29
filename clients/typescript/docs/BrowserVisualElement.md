@@ -1,24 +1,29 @@
 
-# BrowserVisualKeepRegressionRequest
+# BrowserVisualElement
 
+One selected element for ELEMENT scope, with the reference bounds recorded on the baseline capture.
 
 ## Properties
 
 Name | Type
 ------------ | -------------
-`actionId` | string
-`expectedAssertionRevision` | number
+`selector` | string
+`frameSelector` | string
+`bounds` | [BrowserVisualBounds](BrowserVisualBounds.md)
+`name` | string
 
 ## Example
 
 ```typescript
-import type { BrowserVisualKeepRegressionRequest } from '@spectestengine/sdk'
+import type { BrowserVisualElement } from '@spectestengine/sdk'
 
 // TODO: Update the object below with actual values
 const example = {
-  "actionId": null,
-  "expectedAssertionRevision": null,
-} satisfies BrowserVisualKeepRegressionRequest
+  "selector": null,
+  "frameSelector": null,
+  "bounds": null,
+  "name": null,
+} satisfies BrowserVisualElement
 
 console.log(example)
 
@@ -27,7 +32,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as BrowserVisualKeepRegressionRequest
+const exampleParsed = JSON.parse(exampleJSON) as BrowserVisualElement
 console.log(exampleParsed)
 ```
 

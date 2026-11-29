@@ -27,6 +27,8 @@ Name | Type | Description | Notes
 **root_comparison_id** | **UUID** |  | [optional]
 **excluded_regions** | [**List[BrowserVisualExcludedRegion]**](BrowserVisualExcludedRegion.md) |  | [optional]
 **changed_excluded_region_indexes** | **List[int]** |  | [optional]
+**baseline_elements** | [**List[BrowserVisualBounds]**](BrowserVisualBounds.md) | Element rectangles found on the baseline capture for ELEMENT scope. | [optional]
+**actual_elements** | [**List[BrowserVisualBounds]**](BrowserVisualBounds.md) | Element rectangles found on the current capture for ELEMENT scope. | [optional]
 
 ## Example
 

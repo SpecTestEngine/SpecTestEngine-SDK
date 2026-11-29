@@ -10,7 +10,7 @@ Name | Type
 `flowId` | string
 `name` | string
 `description` | string
-`globalVariableFallbacks` | { [key: string]: string; }
+`variables` | { [key: string]: any; }
 `browserStartUrl` | string
 `browserViewportWidth` | number
 `browserViewportHeight` | number
@@ -28,7 +28,7 @@ const example = {
   "flowId": 0197f0ab-42e7-7a31-8a9c-591a8ee54c12,
   "name": null,
   "description": null,
-  "globalVariableFallbacks": null,
+  "variables": null,
   "browserStartUrl": null,
   "browserViewportWidth": null,
   "browserViewportHeight": null,

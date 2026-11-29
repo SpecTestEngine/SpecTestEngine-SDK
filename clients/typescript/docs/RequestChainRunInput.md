@@ -8,7 +8,6 @@ Name | Type
 ------------ | -------------
 `overrideValues` | { [key: string]: any; }
 `globalVariables` | { [key: string]: string; }
-`globalVariableFallbacks` | { [key: string]: string; }
 `draftRequest` | [SavedRequestInput](SavedRequestInput.md)
 
 ## Example
@@ -20,7 +19,6 @@ import type { RequestChainRunInput } from '@spectestengine/sdk'
 const example = {
   "overrideValues": null,
   "globalVariables": null,
-  "globalVariableFallbacks": null,
   "draftRequest": null,
 } satisfies RequestChainRunInput
 

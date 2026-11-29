@@ -1,6 +1,6 @@
 # BrowserVisualAssertionInput
 
-Saved visual assertion. The existing Java comparator and thresholds are unchanged. Baseline images are raw captures, never WebRTC video frames. Omitted exclusions mean an empty list.
+Saved visual assertion. Baseline images are raw page captures. Omitted exclusions mean an empty list. Supply either an inline baseline (`baselineScreenshotBase64`, optional `baselineSemanticJson`) or both `baselineArtifactId` and `baselineRevisionId` of a stored baseline.
 
 ## Properties
 
@@ -19,6 +19,9 @@ Name | Type | Description | Notes
 **excluded_regions** | [**List[BrowserVisualExcludedRegion]**](BrowserVisualExcludedRegion.md) |  | [optional]
 **baseline_screenshot_base64** | **bytes** | Raw baseline capture supplied during authoring; omitted from saved definition reads. | [optional]
 **baseline_semantic_json** | **str** |  | [optional]
+**baseline_artifact_id** | **UUID** |  | [optional]
+**baseline_revision_id** | **UUID** |  | [optional]
+**elements** | [**List[BrowserVisualElement]**](BrowserVisualElement.md) | Required for ELEMENT scope, 1 to 12 items. Elements in the same frame cannot share a selector or contain one another. | [optional]
 
 ## Example
 

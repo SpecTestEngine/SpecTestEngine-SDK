@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **Name** | **string** |  |
 **Description** | Pointer to **NullableString** |  | [optional]
 **Steps** | [**[]FlowStepInput**](FlowStepInput.md) |  |
-**GlobalVariableFallbacks** | Pointer to **map[string]string** |  | [optional]
+**Variables** | Pointer to **map[string]interface{}** | Variables owned by one Flow or one Craftsman workflow. Each value keeps the JSON type it was saved with: &#x60;20&#x60; is a number and &#x60;\&quot;20\&quot;&#x60; a string. A field that is exactly &#x60;${name}&#x60; receives the value with its type; inside longer text strings are inserted as they are and other values as compact JSON. At most 10 000 serialized characters per value. A run never writes values back.  | [optional]
 **BrowserSession** | Pointer to [**BrowserSessionInput**](BrowserSessionInput.md) |  | [optional]
 
 ## Methods
@@ -104,30 +104,30 @@ and a boolean to check if the value has been set.
 SetSteps sets Steps field to given value.
 
 
-### GetGlobalVariableFallbacks
+### GetVariables
 
-`func (o *FlowInput) GetGlobalVariableFallbacks() map[string]string`
+`func (o *FlowInput) GetVariables() map[string]interface{}`
 
-GetGlobalVariableFallbacks returns the GlobalVariableFallbacks field if non-nil, zero value otherwise.
+GetVariables returns the Variables field if non-nil, zero value otherwise.
 
-### GetGlobalVariableFallbacksOk
+### GetVariablesOk
 
-`func (o *FlowInput) GetGlobalVariableFallbacksOk() (*map[string]string, bool)`
+`func (o *FlowInput) GetVariablesOk() (*map[string]interface{}, bool)`
 
-GetGlobalVariableFallbacksOk returns a tuple with the GlobalVariableFallbacks field if it's non-nil, zero value otherwise
+GetVariablesOk returns a tuple with the Variables field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
-### SetGlobalVariableFallbacks
+### SetVariables
 
-`func (o *FlowInput) SetGlobalVariableFallbacks(v map[string]string)`
+`func (o *FlowInput) SetVariables(v map[string]interface{})`
 
-SetGlobalVariableFallbacks sets GlobalVariableFallbacks field to given value.
+SetVariables sets Variables field to given value.
 
-### HasGlobalVariableFallbacks
+### HasVariables
 
-`func (o *FlowInput) HasGlobalVariableFallbacks() bool`
+`func (o *FlowInput) HasVariables() bool`
 
-HasGlobalVariableFallbacks returns a boolean if a field has been set.
+HasVariables returns a boolean if a field has been set.
 
 ### GetBrowserSession
 

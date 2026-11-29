@@ -1,6 +1,6 @@
 # BrowserVisualBounds
 
-Normalized capture rectangle in page coordinates for REGION scope. Excluded regions are relative to the resulting cropped canvas, not to these page coordinates.
+Normalized rectangle in page coordinates.
 
 ## Properties
 

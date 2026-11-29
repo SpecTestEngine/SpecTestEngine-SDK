@@ -34,8 +34,9 @@
 |**expectedNetworkPolicy** | [**ExpectedNetworkPolicyEnum**](#ExpectedNetworkPolicyEnum) |  |  [optional] |
 |**visualAssertion** | [**BrowserVisualAssertion**](BrowserVisualAssertion.md) |  |  [optional] |
 |**expectedNetworkCalls** | [**List&lt;BrowserNetworkExpectation&gt;**](BrowserNetworkExpectation.md) |  |  [optional] |
-|**storeValues** | **Map&lt;String, String&gt;** |  |  [optional] |
+|**storeValues** | **Map&lt;String, Object&gt;** |  |  [optional] |
 |**overrideValues** | **Map&lt;String, Object&gt;** |  |  [optional] |
+|**overrideCases** | **Map&lt;String, List&lt;String&gt;&gt;** |  |  [optional] |
 
 
 

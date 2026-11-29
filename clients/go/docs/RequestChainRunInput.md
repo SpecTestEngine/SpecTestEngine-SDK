@@ -5,8 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **OverrideValues** | Pointer to **map[string]interface{}** |  | [optional]
-**GlobalVariables** | Pointer to **map[string]string** |  | [optional]
-**GlobalVariableFallbacks** | Pointer to **map[string]string** |  | [optional]
+**GlobalVariables** | Pointer to **map[string]string** | Run-time text values for existing company global variables; the workflow&#39;s Global variables win over them. | [optional]
 **DraftRequest** | Pointer to [**SavedRequestInput**](SavedRequestInput.md) |  | [optional]
 
 ## Methods
@@ -77,31 +76,6 @@ SetGlobalVariables sets GlobalVariables field to given value.
 `func (o *RequestChainRunInput) HasGlobalVariables() bool`
 
 HasGlobalVariables returns a boolean if a field has been set.
-
-### GetGlobalVariableFallbacks
-
-`func (o *RequestChainRunInput) GetGlobalVariableFallbacks() map[string]string`
-
-GetGlobalVariableFallbacks returns the GlobalVariableFallbacks field if non-nil, zero value otherwise.
-
-### GetGlobalVariableFallbacksOk
-
-`func (o *RequestChainRunInput) GetGlobalVariableFallbacksOk() (*map[string]string, bool)`
-
-GetGlobalVariableFallbacksOk returns a tuple with the GlobalVariableFallbacks field if it's non-nil, zero value otherwise
-and a boolean to check if the value has been set.
-
-### SetGlobalVariableFallbacks
-
-`func (o *RequestChainRunInput) SetGlobalVariableFallbacks(v map[string]string)`
-
-SetGlobalVariableFallbacks sets GlobalVariableFallbacks field to given value.
-
-### HasGlobalVariableFallbacks
-
-`func (o *RequestChainRunInput) HasGlobalVariableFallbacks() bool`
-
-HasGlobalVariableFallbacks returns a boolean if a field has been set.
 
 ### GetDraftRequest
 

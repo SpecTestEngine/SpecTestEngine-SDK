@@ -6,8 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **override_values** | **Dict[str, object]** |  | [optional]
-**global_variables** | **Dict[str, str]** |  | [optional]
-**global_variable_fallbacks** | **Dict[str, str]** |  | [optional]
+**global_variables** | **Dict[str, str]** | Run-time text values for existing company global variables; the workflow&#39;s Global variables win over them. | [optional]
 **draft_request** | [**SavedRequestInput**](SavedRequestInput.md) |  | [optional]
 
 ## Example

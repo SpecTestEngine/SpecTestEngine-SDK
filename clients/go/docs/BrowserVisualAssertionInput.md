@@ -17,6 +17,9 @@ Name | Type | Description | Notes
 **ExcludedRegions** | Pointer to [**[]BrowserVisualExcludedRegion**](BrowserVisualExcludedRegion.md) |  | [optional]
 **BaselineScreenshotBase64** | Pointer to **string** | Raw baseline capture supplied during authoring; omitted from saved definition reads. | [optional]
 **BaselineSemanticJson** | Pointer to **string** |  | [optional]
+**BaselineArtifactId** | Pointer to **NullableString** |  | [optional]
+**BaselineRevisionId** | Pointer to **NullableString** |  | [optional]
+**Elements** | Pointer to [**[]BrowserVisualElement**](BrowserVisualElement.md) | Required for ELEMENT scope, 1 to 12 items. Elements in the same frame cannot share a selector or contain one another. | [optional]
 
 ## Methods
 
@@ -371,6 +374,101 @@ SetBaselineSemanticJson sets BaselineSemanticJson field to given value.
 `func (o *BrowserVisualAssertionInput) HasBaselineSemanticJson() bool`
 
 HasBaselineSemanticJson returns a boolean if a field has been set.
+
+### GetBaselineArtifactId
+
+`func (o *BrowserVisualAssertionInput) GetBaselineArtifactId() string`
+
+GetBaselineArtifactId returns the BaselineArtifactId field if non-nil, zero value otherwise.
+
+### GetBaselineArtifactIdOk
+
+`func (o *BrowserVisualAssertionInput) GetBaselineArtifactIdOk() (*string, bool)`
+
+GetBaselineArtifactIdOk returns a tuple with the BaselineArtifactId field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBaselineArtifactId
+
+`func (o *BrowserVisualAssertionInput) SetBaselineArtifactId(v string)`
+
+SetBaselineArtifactId sets BaselineArtifactId field to given value.
+
+### HasBaselineArtifactId
+
+`func (o *BrowserVisualAssertionInput) HasBaselineArtifactId() bool`
+
+HasBaselineArtifactId returns a boolean if a field has been set.
+
+### SetBaselineArtifactIdNil
+
+`func (o *BrowserVisualAssertionInput) SetBaselineArtifactIdNil(b bool)`
+
+ SetBaselineArtifactIdNil sets the value for BaselineArtifactId to be an explicit nil
+
+### UnsetBaselineArtifactId
+`func (o *BrowserVisualAssertionInput) UnsetBaselineArtifactId()`
+
+UnsetBaselineArtifactId ensures that no value is present for BaselineArtifactId, not even an explicit nil
+### GetBaselineRevisionId
+
+`func (o *BrowserVisualAssertionInput) GetBaselineRevisionId() string`
+
+GetBaselineRevisionId returns the BaselineRevisionId field if non-nil, zero value otherwise.
+
+### GetBaselineRevisionIdOk
+
+`func (o *BrowserVisualAssertionInput) GetBaselineRevisionIdOk() (*string, bool)`
+
+GetBaselineRevisionIdOk returns a tuple with the BaselineRevisionId field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBaselineRevisionId
+
+`func (o *BrowserVisualAssertionInput) SetBaselineRevisionId(v string)`
+
+SetBaselineRevisionId sets BaselineRevisionId field to given value.
+
+### HasBaselineRevisionId
+
+`func (o *BrowserVisualAssertionInput) HasBaselineRevisionId() bool`
+
+HasBaselineRevisionId returns a boolean if a field has been set.
+
+### SetBaselineRevisionIdNil
+
+`func (o *BrowserVisualAssertionInput) SetBaselineRevisionIdNil(b bool)`
+
+ SetBaselineRevisionIdNil sets the value for BaselineRevisionId to be an explicit nil
+
+### UnsetBaselineRevisionId
+`func (o *BrowserVisualAssertionInput) UnsetBaselineRevisionId()`
+
+UnsetBaselineRevisionId ensures that no value is present for BaselineRevisionId, not even an explicit nil
+### GetElements
+
+`func (o *BrowserVisualAssertionInput) GetElements() []BrowserVisualElement`
+
+GetElements returns the Elements field if non-nil, zero value otherwise.
+
+### GetElementsOk
+
+`func (o *BrowserVisualAssertionInput) GetElementsOk() (*[]BrowserVisualElement, bool)`
+
+GetElementsOk returns a tuple with the Elements field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetElements
+
+`func (o *BrowserVisualAssertionInput) SetElements(v []BrowserVisualElement)`
+
+SetElements sets Elements field to given value.
+
+### HasElements
+
+`func (o *BrowserVisualAssertionInput) HasElements() bool`
+
+HasElements returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
